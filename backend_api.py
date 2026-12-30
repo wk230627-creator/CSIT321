@@ -471,17 +471,17 @@ def _localise_intake_error(error: Exception) -> str:
     if invalid_match:
         return f"Product  {invalid_match.group(1)}  has invalid {_business_field_name(invalid_match.group(2))}."
     replacements = {
-        "material_no": "\u6750\u6599\u53f7",
+        "material_no": "Material ID",
         "destination": "Destination",
-        "thickness": "\u539a\u5ea6",
-        "width": "\u5bbd\u5ea6",
-        "outer_diameter": "\u5916\u5f84",
-        "gross_weight_tonne": "\u6bdb\u91cd",
-        "net_weight_tonne": "\u51c0\u91cd",
-        "receiver": "\u6536\u8d27\u5355\u4f4d",
-        "contract_no": "\u5408\u540c\u53f7",
-        "storage_location": "\u5e93\u4f4d",
-        "remarks": "\u5907\u6ce8",
+        "thickness": "Thickness",
+        "width": "Width",
+        "outer_diameter": "Outer diameter",
+        "gross_weight_tonne": "Gross weight",
+        "net_weight_tonne": "Net weight",
+        "receiver": "Receiver",
+        "contract_no": "Contract number",
+        "storage_location": "Storage location",
+        "remarks": "Remarks",
     }
     for source, target in replacements.items():
         message = message.replace(source, target)
@@ -490,10 +490,10 @@ def _localise_intake_error(error: Exception) -> str:
 
 def _business_field_name(field: str) -> str:
     return {
-        "material_no": "\u6750\u6599\u53f7", "destination": "Destination", "thickness": "\u539a\u5ea6",
-        "width": "\u5bbd\u5ea6", "outer_diameter": "\u5916\u5f84", "gross_weight_tonne": "\u6bdb\u91cd",
-        "net_weight_tonne": "\u51c0\u91cd", "receiver": "\u6536\u8d27\u5355\u4f4d", "contract_no": "\u5408\u540c\u53f7",
-        "storage_location": "\u5e93\u4f4d", "remarks": "\u5907\u6ce8",
+        "material_no": "Material ID", "destination": "Destination", "thickness": "Thickness",
+        "width": "Width", "outer_diameter": "Outer diameter", "gross_weight_tonne": "Gross weight",
+        "net_weight_tonne": "Net weight", "receiver": "Receiver", "contract_no": "Contract number",
+        "storage_location": "Storage location", "remarks": "Remarks",
     }.get(str(field).strip().casefold(), str(field))
 
 

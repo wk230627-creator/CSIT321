@@ -771,7 +771,7 @@ def finalise_intake(
     duplicate_issues = duplicate_material_issues(repaired, mapping)
     if duplicate_issues:
         details = "；".join(
-            f"\u6750\u6599\u53f7 {item['material_no']} (source row  {', '.join(str(row) for row in item['source_rows'])})"
+            f"Material ID {item['material_no']} (source row  {', '.join(str(row) for row in item['source_rows'])})"
             for item in duplicate_issues[:5]
         )
         raise ValueError("Duplicate material IDs: " + details)
