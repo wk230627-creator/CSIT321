@@ -26,7 +26,6 @@ from Agents.runtime_config import (
     DEFAULT_LLM_MODEL,
     DEFAULT_LLM_PROVIDER,
 )
-from Agents.semantic_planner import SemanticPlanner
 from Agents.strategy_policy import (
     deterministic_strategy_plan,
     validate_strategy_plan,
@@ -255,6 +254,8 @@ class PlanningOrchestrator:
             if request.semantic_planning_enabled:
                 try:
                     provider = request.semantic_strategy_provider
+                    if provider is None:
+                        from Agents.semantic_planner import SemanticPlanner
                     semantic_plan = (
                         provider(request.products_path, request.run_dir)
                         if provider is not None

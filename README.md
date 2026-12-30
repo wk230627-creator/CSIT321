@@ -2,7 +2,8 @@
 
 ## Steel loading review demo
 
-Run **StartDemo.cmd** on Windows or run `python kai_demo.py` with Python 3.12 and Tk.
+Run **StartDemo.cmd** on Windows for the [Railform web dashboard](docs/RAILFORM.md).
+For the separate legacy desktop prototype, run `python kai_demo.py` with Python 3.12 and Tk.
 Compare three synthetic plans, approve the recommendation, disable W02,
 then inspect the proposed handoff. Start a new simulation to test rejection.
 The demo records local decisions in SQLite. Reviewer names are self-reported.

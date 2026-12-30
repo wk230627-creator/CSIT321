@@ -19,7 +19,6 @@ from Agents.runtime_config import (
 )
 from Agents.state_repository import SQLiteStateRepository
 from Agents.validation_agent import ValidationAgent
-from Agents.visualization_agent import VisualizationAgent
 
 STRATEGY_OPTIONS = {
     "Agent decides": "destination_grouping_plus_balance_aware_greedy",
@@ -137,6 +136,7 @@ class PlanningService:
         visualization_summary = None
         output_dir = None
         if command.generate_visuals:
+            from Agents.visualization_agent import VisualizationAgent
             output_dir = command.run_dir / "outputs"
             visualization_summary = VisualizationAgent(
                 loading_solution_path=orchestration["solution_path"],
@@ -270,6 +270,7 @@ class PlanningService:
         output_dir = None
         visualization_summary = None
         if generate_visuals:
+            from Agents.visualization_agent import VisualizationAgent
             output_dir = run_dir / "outputs"
             visualization_summary = VisualizationAgent(
                 loading_solution_path=solution_path,
