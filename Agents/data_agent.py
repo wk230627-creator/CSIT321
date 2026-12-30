@@ -193,20 +193,20 @@ class DataAgent:
         This allows the cleaned Excel to use either English names or original Chinese names.
         """
         column_mapping = {
-            "材料号": "material_no",
-            "厚度": "thickness",
-            "宽度": "width",
-            "外径": "outer_diameter",
-            "毛重": "gross_weight_tonne",
-            "净重": "net_weight_tonne",
-            "到站": "destination",
-            "序号": "sequence",
-            "库位": "storage_location",
-            "合同号": "contract_no",
-            "品名": "product_name",
-            "收货用户": "receiver",
-            "收货单位": "receiver",
-            "备注": "remarks",
+            "\u6750\u6599\u53f7": "material_no",
+            "\u539a\u5ea6": "thickness",
+            "\u5bbd\u5ea6": "width",
+            "\u5916\u5f84": "outer_diameter",
+            "\u6bdb\u91cd": "gross_weight_tonne",
+            "\u51c0\u91cd": "net_weight_tonne",
+            "\u5230\u7ad9": "destination",
+            "\u5e8f\u53f7": "sequence",
+            "\u5e93\u4f4d": "storage_location",
+            "\u5408\u540c\u53f7": "contract_no",
+            "\u54c1\u540d": "product_name",
+            "\u6536\u8d27\u7528\u6237": "receiver",
+            "\u6536\u8d27\u5355\u4f4d": "receiver",
+            "\u5907\u6ce8": "remarks",
         }
 
         renamed_columns = {}

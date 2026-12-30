@@ -510,11 +510,11 @@ class DataAgentWrapper(BaseAgent):
             "ArrivalStation",
             "station",
             "Station",
-            "到站",
-            "到站名",
-            "目的地",
-            "收货地",
-            "到达站",
+            "\u5230\u7ad9",
+            "\u5230\u7ad9\u540d",
+            "\u76ee\u7684\u5730",
+            "\u6536\u8d27\u5730",
+            "\u5230\u8fbe\u7ad9",
         ]
 
         for key in destination_keys:

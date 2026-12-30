@@ -3591,10 +3591,10 @@ class OptimisationAgent:
                     "materialNo",
                     "material_number",
                     "materialNumber",
-                    "材料号",
-                    "物料号",
-                    "钢卷号",
-                    "编号",
+                    "\u6750\u6599\u53f7",
+                    "\u7269\u6599\u53f7",
+                    "\u94a2\u5377\u53f7",
+                    "\u7f16\u53f7",
                 ],
             )
 
@@ -3615,8 +3615,8 @@ class OptimisationAgent:
                         "destination_station",
                         "dest",
                         "to",
-                        "目的地",
-                        "到站",
+                        "\u76ee\u7684\u5730",
+                        "\u5230\u7ad9",
                     ],
                 )
             )
@@ -3628,9 +3628,9 @@ class OptimisationAgent:
                         "gross_weight_tonne",
                         "gross_weight",
                         "grossWeight",
-                        "毛重",
-                        "重量(t)",
-                        "重量(T)",
+                        "\u6bdb\u91cd",
+                        "\u91cd\u91cf(t)",
+                        "\u91cd\u91cf(T)",
                     ],
                 )
             )
@@ -3642,7 +3642,7 @@ class OptimisationAgent:
                         [
                             "weight",
                             "gross_weight_kg",
-                            "重量",
+                            "\u91cd\u91cf",
                         ],
                     )
                 )
@@ -3659,7 +3659,7 @@ class OptimisationAgent:
                     [
                         "net_weight_tonne",
                         "net_weight",
-                        "净重",
+                        "\u51c0\u91cd",
                     ],
                 ),
                 default=0.0,
@@ -3672,7 +3672,7 @@ class OptimisationAgent:
                         "width",
                         "demo_width",
                         "coil_width",
-                        "宽度",
+                        "\u5bbd\u5ea6",
                     ],
                 )
             )
@@ -3684,9 +3684,9 @@ class OptimisationAgent:
                         "outer_diameter",
                         "length",
                         "outerDiameter",
-                        "外径",
+                        "\u5916\u5f84",
                         "diameter",
-                        "直径",
+                        "\u76f4\u5f84",
                     ],
                 )
             )
@@ -3696,7 +3696,7 @@ class OptimisationAgent:
                     item,
                     [
                         "thickness",
-                        "厚度",
+                        "\u539a\u5ea6",
                     ],
                 ),
                 default=0.0,

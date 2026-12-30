@@ -72,11 +72,11 @@ class EventPriorityPolicy:
                     "emergency",
                     "failure",
                     "breakdown",
-                    "安全",
-                    "危险",
-                    "故障",
-                    "停运",
-                    "紧急事故",
+                    "\u5b89\u5168",
+                    "\u5371\u9669",
+                    "\u6545\u969c",
+                    "\u505c\u8fd0",
+                    "\u7d27\u6025\u4e8b\u6545",
                 }
                 permits_llm_p0 = event_type == "Disable wagon" or any(
                     term in business_instruction.lower() for term in safety_terms

@@ -26,23 +26,23 @@ OPTIONAL_FACT_FIELDS = frozenset(
 REPAIRABLE_FIELDS = CORE_PLANNING_FIELDS | OPTIONAL_FACT_FIELDS
 
 MASTER_FIELD_ALIASES: Dict[str, tuple[str, ...]] = {
-    "material_no": ("material_no", "material number", "材料号", "物料号"),
-    "thickness": ("thickness", "厚度"),
-    "width": ("width", "宽度", "带宽"),
-    "outer_diameter": ("outer_diameter", "outer diameter", "外径", "卷径"),
+    "material_no": ("material_no", "material number", "\u6750\u6599\u53f7", "\u7269\u6599\u53f7"),
+    "thickness": ("thickness", "\u539a\u5ea6"),
+    "width": ("width", "\u5bbd\u5ea6", "\u5e26\u5bbd"),
+    "outer_diameter": ("outer_diameter", "outer diameter", "\u5916\u5f84", "\u5377\u5f84"),
     "gross_weight_tonne": (
         "gross_weight_tonne",
         "gross weight",
-        "毛重",
-        "毛重吨",
+        "\u6bdb\u91cd",
+        "\u6bdb\u91cd\u5428",
     ),
-    "net_weight_tonne": ("net_weight_tonne", "net weight", "净重", "净重吨"),
-    "destination": ("destination", "目的地", "到站", "收货地"),
-    "product_name": ("product_name", "product name", "产品名称", "品名"),
-    "receiver": ("receiver", "consignee", "收货人", "收货单位", "收货用户"),
-    "contract_no": ("contract_no", "contract number", "合同号", "合同编号"),
-    "storage_location": ("storage_location", "storage location", "库位", "库区"),
-    "remarks": ("remarks", "remark", "note", "备注", "说明"),
+    "net_weight_tonne": ("net_weight_tonne", "net weight", "\u51c0\u91cd", "\u51c0\u91cd\u5428"),
+    "destination": ("destination", "\u76ee\u7684\u5730", "\u5230\u7ad9", "\u6536\u8d27\u5730"),
+    "product_name": ("product_name", "product name", "\u4ea7\u54c1\u540d\u79f0", "\u54c1\u540d"),
+    "receiver": ("receiver", "consignee", "\u6536\u8d27\u4eba", "\u6536\u8d27\u5355\u4f4d", "\u6536\u8d27\u7528\u6237"),
+    "contract_no": ("contract_no", "contract number", "\u5408\u540c\u53f7", "\u5408\u540c\u7f16\u53f7"),
+    "storage_location": ("storage_location", "storage location", "\u5e93\u4f4d", "\u5e93\u533a"),
+    "remarks": ("remarks", "remark", "note", "\u5907\u6ce8", "\u8bf4\u660e"),
 }
 
 
@@ -93,9 +93,9 @@ def infer_master_mapping(dataframe: pd.DataFrame) -> Dict[str, str]:
         if source is not None:
             mapping[target] = source
     if "material_no" not in mapping:
-        raise ValueError("权威主数据必须包含材料号/material_no列。")
+        raise ValueError("Master data must include a material ID/material_no\u5217\u3002")
     if len(mapping) == 1:
-        raise ValueError("权威主数据除材料号外至少需要一个可用于核对的字段。")
+        raise ValueError("Master data requires at least one other field for verification.")
     return mapping
 
 
@@ -178,7 +178,7 @@ def analyse_repairs(
                     "original_value": raw_value,
                     "suggested_value": cleaned,
                     "repair_type": "deterministic_format_repair",
-                    "evidence": f"原始文件第{source_row}行/{source_column}",
+                    "evidence": f"\u539f\u59cb\u6587\u4ef6\u7b2c{source_row}\u884c/{source_column}",
                     "confidence": "certain",
                     "changes_loading_input": field in CORE_PLANNING_FIELDS,
                 }
@@ -223,7 +223,7 @@ def analyse_repairs(
                             else "authoritative_correction"
                         ),
                         "evidence": (
-                            f"{master_source_name or '权威主数据'}：材料号 {material} 精确匹配"
+                            f"{master_source_name or '\u6743\u5a01\u4e3b\u6570\u636e'}\uff1a\u6750\u6599\u53f7 {material} \u7cbe\u786e\u5339\u914d"
                         ),
                         "confidence": "authoritative_exact_match",
                         "changes_loading_input": field in CORE_PLANNING_FIELDS,
@@ -264,7 +264,7 @@ def apply_confirmed_repairs(
         field = str(suggestion["field"])
         row_position = int(suggestion["row_position"])
         if row_position < 0 or row_position >= len(repaired):
-            raise ValueError("修复建议对应的数据行已发生变化，请重新预检。")
+            raise ValueError("Row changed. Repeat preflight.")
         source_column = mapping.get(field)
         if source_column is None:
             source_column = field
@@ -273,7 +273,7 @@ def apply_confirmed_repairs(
         current_value = repaired.iloc[row_position][source_column]
         expected = suggestion.get("original_value")
         if _normalised_value(current_value) != _normalised_value(expected):
-            raise ValueError("原始数据与修复预览不一致，请重新预检后确认。")
+            raise ValueError("Source differs from preview. Repeat preflight.")
         suggested_value = suggestion.get("suggested_value")
         if isinstance(suggested_value, str) and not pd.api.types.is_object_dtype(
             repaired[source_column].dtype

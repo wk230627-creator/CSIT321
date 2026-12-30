@@ -17,16 +17,16 @@ def planning_request_view(
         message = analysis_error
     elif payload.get("requires_assistance"):
         status, next_action, progress = "ANALYSING", "WAIT", 60
-        message = str(payload.get("message") or "正在识别业务数据。")
+        message = str(payload.get("message") or "Identifying data.")
     elif payload.get("planning_ready"):
         status, next_action, progress = "READY_TO_PLAN", "CONFIRM_AND_PLAN", 100
-        message = str(payload.get("message") or "数据可以进入正式规划。")
+        message = str(payload.get("message") or "Ready for planning.")
     elif suggestions:
         status, next_action, progress = "NEEDS_REVIEW", "REVIEW", 100
-        message = str(payload.get("message") or "需要核对数据修复建议。")
+        message = str(payload.get("message") or "Review suggested repairs.")
     else:
         status, next_action, progress = "BLOCKED", "REPLACE_FILE", 100
-        message = str(payload.get("message") or "当前文件无法安全进入规划。")
+        message = str(payload.get("message") or "Unsafe input. Planning blocked.")
     return {
         **payload,
         "request_id": str(payload.get("intake_id") or ""),

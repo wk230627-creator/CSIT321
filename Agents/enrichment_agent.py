@@ -195,7 +195,7 @@ class EnrichmentAgent:
                                 "content": (
                                     "For this product, write one concise Chinese business "
                                     "summary using only the exact facts. material_no is a "
-                                    "material number: label it 材料号, never 产品名称. Copy the "
+                                    "material number: label it \u6750\u6599\u53f7, never \u4ea7\u54c1\u540d\u79f0. Copy the "
                                     "destination exactly without translating it. Return "
                                     f'{{"material_no":"{material_no}",'
                                     '"product_summary":"..."}}. Facts: '
@@ -305,7 +305,7 @@ class EnrichmentAgent:
             product = source_by_id[material_no]
             raw_summary = _clean_text(item.get("product_summary"), maximum=300)
             summary = (
-                re.sub(r"^产品名称\s*[：:]\s*", "", raw_summary).strip()
+                re.sub(r"^\u4ea7\u54c1\u540d\u79f0\s*[\uff1a:]\s*", "", raw_summary).strip()
                 if raw_summary
                 else None
             )
@@ -328,7 +328,7 @@ class EnrichmentAgent:
                 and destination
                 and destination.casefold() in summary.casefold()
                 and sum(token in summary for token in numeric_tokens) >= 2
-                and "产品名称" not in summary
+                and "\u4ea7\u54c1\u540d\u79f0" not in summary
                 and "product name" not in summary.casefold()
             )
             if summary and "product_summary" in requested and summary_is_grounded:

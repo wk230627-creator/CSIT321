@@ -167,9 +167,9 @@ async def _payload(request: Request) -> Dict[str, Any]:
     try:
         value = await request.json()
     except (json.JSONDecodeError, UnicodeDecodeError) as error:
-        raise ValueError("请求内容必须是有效的 JSON。") from error
+        raise ValueError("Request must be valid  JSON.") from error
     if not isinstance(value, dict):
-        raise ValueError("请求内容必须是 JSON 对象。")
+        raise ValueError("Request must be a  JSON  object.")
     return value
 
 
@@ -196,10 +196,10 @@ def _idempotency_key(request: Request) -> str | None:
     value = request.headers.get("idempotency-key", "").strip()
     if not value:
         if SETTINGS.require_idempotency_key:
-            raise ValueError("该请求缺少防重复提交标识。")
+            raise ValueError("Missing idempotency key.")
         return None
     if not re.fullmatch(r"[A-Za-z0-9._:-]{8,128}", value):
-        raise ValueError("防重复提交标识必须为 8–128 位安全字符。")
+        raise ValueError("Idempotency key requires  8–128  safe characters.")
     return value
 
 
@@ -228,12 +228,12 @@ def _authorised_actor(
         not trusted_user or not roles.intersection(allowed_roles)
     ):
         return "", _error(
-            "该操作需要可信的业务用户身份。", 403, "TRUSTED_ROLE_REQUIRED"
+            "Trusted business identity required.", 403, "TRUSTED_ROLE_REQUIRED"
         )
     requested = requested_actor.strip()
     if trusted_user and requested and trusted_user != requested:
         return "", _error(
-            "操作人信息与当前可信用户身份不一致。",
+            "Operator does not match trusted identity.",
             403,
             "TRUSTED_IDENTITY_MISMATCH",
         )
@@ -248,7 +248,7 @@ def _simulation_event_guard(payload: Dict[str, Any]) -> JSONResponse | None:
         and not SETTINGS.allow_simulation_events
     ):
         return _error(
-            "生产环境禁止使用模拟新增产品；请上传并确认真实业务数据。",
+            "Simulation disabled in production. Upload and confirm real data.",
             403,
             "SIMULATION_EVENTS_DISABLED",
         )
@@ -285,7 +285,7 @@ def _storage_health(*, force: bool = False) -> Dict[str, Any]:
 def _storage_unavailable_response(report: Dict[str, Any]) -> JSONResponse:
     low_disk = report["free_bytes"] < report["minimum_free_bytes"]
     return _error(
-            "持久化存储尚未就绪，暂时不能接收新任务。",
+            "Storage not ready. Cannot accept jobs.",
         507 if low_disk else 503,
         "INSUFFICIENT_STORAGE" if low_disk else "STORAGE_UNAVAILABLE",
     )
@@ -351,7 +351,7 @@ async def readiness(_: Request) -> JSONResponse:
         metrics = repository().operational_metrics()
     except Exception:
         LOGGER.exception("readiness_check_failed")
-        return _error("状态存储当前不可用。", 503, "STATE_STORE_UNAVAILABLE")
+        return _error("State storage unavailable.", 503, "STATE_STORE_UNAVAILABLE")
     storage = _storage_health()
     queued = metrics["jobs"]["queued"]
     ready = storage["healthy"] and (queued == 0 or metrics["workers"]["active"] > 0)
@@ -371,11 +371,11 @@ async def metrics(_: Request) -> JSONResponse:
 
 def _intake_directory(intake_id: str) -> Path:
     if not re.fullmatch(r"intake_[0-9a-f]{32}", intake_id):
-        raise KeyError("找不到该数据接入记录，请重新上传文件。")
+        raise KeyError("Intake missing. Upload again.")
     path = (API_RUN_ROOT / "intakes" / intake_id).resolve()
     root = (API_RUN_ROOT / "intakes").resolve()
     if root not in path.parents:
-        raise KeyError("找不到该数据接入记录，请重新上传文件。")
+        raise KeyError("Intake missing. Upload again.")
     return path
 
 
@@ -388,23 +388,23 @@ async def create_data_intake(request: Request) -> JSONResponse:
         return _error(_localise_intake_error(error), 422, "INVALID_DATA_INTAKE")
     except Exception:
         LOGGER.exception("data_intake_failed")
-        return _error("无法检查上传文件，请确认文件未损坏且格式正确。", 422, "DATA_INTAKE_FAILED")
+        return _error("Check file format and integrity.", 422, "DATA_INTAKE_FAILED")
 
 
 async def _stage_and_inspect_intake(request: Request) -> Dict[str, Any]:
     storage = _storage_health()
     if not storage["healthy"]:
-        raise RuntimeError("持久化存储尚未就绪，暂时不能接收新任务。")
+        raise RuntimeError("Storage not ready. Cannot accept jobs.")
     form = await request.form()
     source = form.get("file")
     if source is None or not hasattr(source, "read"):
-        raise ValueError("请选择需要上传的产品数据文件。")
+        raise ValueError("Select a product file.")
     source_name = safe_filename(str(getattr(source, "filename", "upload.xlsx")))
     source_bytes = await source.read()
     if not source_bytes:
-        raise ValueError("上传文件为空，请检查后重新选择。")
+        raise ValueError("Empty file. Select another.")
     if len(source_bytes) > SETTINGS.max_upload_bytes:
-        raise ValueError("上传文件超过当前部署大小限制，请拆分批次。")
+        raise ValueError("Upload too large. Split into batches.")
     intake_id = f"intake_{uuid4().hex}"
     intake_dir = _intake_directory(intake_id)
     intake_dir.mkdir(parents=True, exist_ok=False)
@@ -417,7 +417,7 @@ async def _stage_and_inspect_intake(request: Request) -> Dict[str, Any]:
         master_name = safe_filename(str(getattr(master, "filename", "master.xlsx")))
         master_bytes = await master.read()
         if len(master_bytes) > SETTINGS.max_upload_bytes:
-            raise ValueError("权威主数据文件超过当前部署大小限制。")
+            raise ValueError("Master file exceeds size limit.")
         if master_bytes:
             master_path = intake_dir / f"master{Path(master_name).suffix.lower()}"
             master_path.write_bytes(master_bytes)
@@ -445,43 +445,43 @@ def _localise_intake_error(error: Exception) -> str:
     message = str(error)
     lowered = message.casefold()
     if "excel file format cannot be determined" in lowered or "file is not a zip" in lowered:
-        return "无法读取该 Excel 文件。文件可能已损坏、扩展名不正确或不是有效工作簿。"
+        return "Cannot read  Excel  file. Check extension and workbook integrity."
     if "llm selected unknown columns" in lowered:
-        return "智能字段识别未能建立有效字段映射，请使用标准模板或联系数据管理员。"
+        return "Mapping failed. Use standard template or contact administrator."
     if "llm did not return a json object" in lowered:
-        return "智能字段识别返回格式无效，请稍后重试或使用标准模板。"
+        return "Invalid mapping format. Retry or use standard template."
     if "could not map required fields" in lowered or "could not infer all required fields" in lowered:
-        return "智能字段识别无法确认全部核心字段，请使用标准模板或补充清晰的列名。"
+        return "Missing core fields. Use standard template or clearer headers."
     if "only excel and json product files are supported" in lowered:
-        return "智能识别仅支持 Excel 或 JSON 产品文件。"
+        return "Mapping supports only  Excel  or  JSON  product files."
     if "input file is empty" in lowered or "products json is empty" in lowered:
-        return "上传文件中没有可识别的产品记录。"
+        return "No recognisable products."
     if "products json must be a list" in lowered:
-        return "JSON 顶层必须是产品记录列表。"
+        return "JSON Top level must be a list of products."
     if "product records do not contain a supported" in lowered:
-        return "产品记录缺少可支持的核心业务字段。"
+        return "Missing supported business fields."
     duplicate_match = re.search(r"row\s+(\d+)\s+duplicates product identifier\s+(.+?)\.?$", message, re.I)
     if duplicate_match:
-        return f"第 {duplicate_match.group(1)} 条产品与材料号 {duplicate_match.group(2)} 重复。"
+        return f"Product  {duplicate_match.group(1)}  duplicates material ID  {duplicate_match.group(2)} ."
     missing_match = re.search(r"row\s+(\d+)\s+is missing\s+(.+?)\.?$", message, re.I)
     if missing_match:
         field = missing_match.group(2).replace("a product identifier", "material_no")
-        return f"第 {missing_match.group(1)} 条产品缺少{_business_field_name(field)}。"
+        return f"Product  {missing_match.group(1)}  missing {_business_field_name(field)}."
     invalid_match = re.search(r"row\s+(\d+)\s+has invalid\s+(.+?)\.?$", message, re.I)
     if invalid_match:
-        return f"第 {invalid_match.group(1)} 条产品的{_business_field_name(invalid_match.group(2))}无效。"
+        return f"Product  {invalid_match.group(1)}  has invalid {_business_field_name(invalid_match.group(2))}."
     replacements = {
-        "material_no": "材料号",
-        "destination": "目的地",
-        "thickness": "厚度",
-        "width": "宽度",
-        "outer_diameter": "外径",
-        "gross_weight_tonne": "毛重",
-        "net_weight_tonne": "净重",
-        "receiver": "收货单位",
-        "contract_no": "合同号",
-        "storage_location": "库位",
-        "remarks": "备注",
+        "material_no": "\u6750\u6599\u53f7",
+        "destination": "Destination",
+        "thickness": "\u539a\u5ea6",
+        "width": "\u5bbd\u5ea6",
+        "outer_diameter": "\u5916\u5f84",
+        "gross_weight_tonne": "\u6bdb\u91cd",
+        "net_weight_tonne": "\u51c0\u91cd",
+        "receiver": "\u6536\u8d27\u5355\u4f4d",
+        "contract_no": "\u5408\u540c\u53f7",
+        "storage_location": "\u5e93\u4f4d",
+        "remarks": "\u5907\u6ce8",
     }
     for source, target in replacements.items():
         message = message.replace(source, target)
@@ -490,10 +490,10 @@ def _localise_intake_error(error: Exception) -> str:
 
 def _business_field_name(field: str) -> str:
     return {
-        "material_no": "材料号", "destination": "目的地", "thickness": "厚度",
-        "width": "宽度", "outer_diameter": "外径", "gross_weight_tonne": "毛重",
-        "net_weight_tonne": "净重", "receiver": "收货单位", "contract_no": "合同号",
-        "storage_location": "库位", "remarks": "备注",
+        "material_no": "\u6750\u6599\u53f7", "destination": "Destination", "thickness": "\u539a\u5ea6",
+        "width": "\u5bbd\u5ea6", "outer_diameter": "\u5916\u5f84", "gross_weight_tonne": "\u6bdb\u91cd",
+        "net_weight_tonne": "\u51c0\u91cd", "receiver": "\u6536\u8d27\u5355\u4f4d", "contract_no": "\u5408\u540c\u53f7",
+        "storage_location": "\u5e93\u4f4d", "remarks": "\u5907\u6ce8",
     }.get(str(field).strip().casefold(), str(field))
 
 
@@ -503,18 +503,18 @@ async def assist_data_intake(request: Request) -> JSONResponse:
         intake_dir = _intake_directory(request.path_params["intake_id"])
         metadata_path = intake_dir / "intake.json"
         if not metadata_path.is_file():
-            raise KeyError("找不到该数据接入记录，请重新上传文件。")
+            raise KeyError("Intake missing. Upload again.")
         metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
         report = assist_intake(intake_dir, max_products=API_MAX_PRODUCTS)
         return JSONResponse({**metadata, **report})
     except KeyError:
-        return _error("找不到该数据接入记录，请重新上传文件。", 404, "INTAKE_NOT_FOUND")
+        return _error("Intake missing. Upload again.", 404, "INTAKE_NOT_FOUND")
     except (ValueError, ValidationError) as error:
         return _error(_localise_intake_error(error), 422, "INTAKE_ASSISTANCE_FAILED")
     except Exception:
         LOGGER.exception("data_intake_assistance_failed")
         return _error(
-            "智能字段识别服务暂时不可用，请稍后重试或使用标准数据模板。",
+            "Mapping unavailable. Retry or use standard template.",
             503,
             "INTAKE_ASSISTANCE_UNAVAILABLE",
         )
@@ -524,13 +524,13 @@ async def confirm_data_intake(request: Request) -> JSONResponse:
     try:
         intake_dir = _intake_directory(request.path_params["intake_id"])
         if not (intake_dir / "intake.json").is_file():
-            raise KeyError("找不到该数据接入记录，请重新上传文件。")
+            raise KeyError("Intake missing. Upload again.")
         payload = await _payload(request)
         repair_ids = payload.get("accepted_repair_ids", [])
         if not isinstance(repair_ids, list):
-            raise ValueError("修复确认内容格式无效，请重新检查。")
+            raise ValueError("Invalid repair confirmation.")
         if payload.get("review_completed") is not True:
-            raise ValueError("必须由操作员明确完成数据核对后才能规划。")
+            raise ValueError("Operator confirmation required before planning.")
         trusted_user = request.headers.get("x-user-id", "").strip()
         result = finalise_intake(
             intake_dir,
@@ -551,12 +551,12 @@ async def preview_data_intake(request: Request) -> JSONResponse:
         intake_dir = _intake_directory(request.path_params["intake_id"])
         metadata_path = intake_dir / "intake.json"
         if not metadata_path.is_file():
-            raise KeyError("找不到该数据接入记录，请重新上传文件。")
+            raise KeyError("Intake missing. Upload again.")
         metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
         payload = await _payload(request)
         repair_ids = payload.get("accepted_repair_ids", [])
         if not isinstance(repair_ids, list):
-            raise ValueError("修复确认内容格式无效，请重新检查。")
+            raise ValueError("Invalid repair confirmation.")
         source_path = intake_dir / metadata["source_stored_name"]
         master_path = (
             intake_dir / metadata["master_stored_name"]
@@ -613,14 +613,14 @@ async def create_planning_request(request: Request) -> JSONResponse:
         return _error(_localise_intake_error(error), 422, "INVALID_PLANNING_REQUEST")
     except Exception:
         LOGGER.exception("planning_request_creation_failed")
-        return _error("无法分析上传文件，请确认文件格式后重试。", 422, "PLANNING_REQUEST_FAILED")
+        return _error("Cannot analyse upload. Check format.", 422, "PLANNING_REQUEST_FAILED")
 
 
 def _planning_request_paths(request_id: str) -> tuple[Path, Dict[str, Any], Path, Path | None]:
     intake_dir = _intake_directory(request_id)
     metadata_path = intake_dir / "intake.json"
     if not metadata_path.is_file():
-        raise KeyError("找不到该规划请求，请重新上传文件。")
+        raise KeyError("Planning request missing. Upload again.")
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
     source_path = intake_dir / metadata["source_stored_name"]
     master_path = (
@@ -734,7 +734,7 @@ async def confirm_planning_request(request: Request) -> JSONResponse:
             "FAILED",
         }:
             if existing["accepted_repair_ids"] != [str(item) for item in repair_ids]:
-                raise StateConflictError("已确认的数据快照不能再修改。")
+                raise StateConflictError("Confirmed snapshots are immutable.")
             return JSONResponse(_planning_request_response(existing))
         result = await asyncio.to_thread(
             finalise_intake,
@@ -748,7 +748,7 @@ async def confirm_planning_request(request: Request) -> JSONResponse:
         confirmed_payload = {
             **existing["payload"],
             "status": "CONFIRMED",
-            "message": "数据快照已确认，可以提交正式规划。",
+            "message": "Snapshot confirmed. Ready to submit.",
             "record_count": len(result["products"]),
             "data_intake_audit": result["data_intake_audit"],
         }
@@ -790,15 +790,15 @@ async def submit_planning_request(request: Request) -> JSONResponse:
             "FAILED",
         }:
             raise StateConflictError(
-                "规划请求尚未完成数据确认，不能提交正式计算。"
+                "Confirm data before planning."
             )
         options = await _validated_payload(request, PlanningRequestSubmitRequest)
         snapshot_path = Path(str(record.get("snapshot_path") or ""))
         if not snapshot_path.is_file():
-            raise StateConflictError("已确认的数据快照不存在，请重新上传文件。")
+            raise StateConflictError("Confirmed snapshot missing. Upload again.")
         actual_hash = hashlib.sha256(snapshot_path.read_bytes()).hexdigest()
         if actual_hash != record.get("snapshot_sha256"):
-            raise StateConflictError("已确认的数据快照完整性检查失败。")
+            raise StateConflictError("Snapshot failed integrity check.")
         products = json.loads(snapshot_path.read_text(encoding="utf-8"))
         _validate_products(products)
         audit = dict(record["payload"].get("data_intake_audit") or {})
@@ -889,10 +889,10 @@ async def create_sample_data_intake(_: Request) -> JSONResponse:
     """Stage the repository training dataset through the same server-side path."""
     try:
         if not SETTINGS.allow_sample_data:
-            return _error("当前部署已禁用系统训练数据。", 403, "SAMPLE_DATA_DISABLED")
+            return _error("Training data disabled.", 403, "SAMPLE_DATA_DISABLED")
         source = APP_ROOT / "products_clean.xlsx"
         if not source.is_file():
-            raise FileNotFoundError("系统训练数据当前不可用。")
+            raise FileNotFoundError("Training data unavailable.")
         intake_id = f"intake_{uuid4().hex}"
         intake_dir = _intake_directory(intake_id)
         intake_dir.mkdir(parents=True, exist_ok=False)
@@ -911,7 +911,7 @@ async def create_sample_data_intake(_: Request) -> JSONResponse:
             json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         report = inspect_intake(source_path, max_products=API_MAX_PRODUCTS)
-        report["message"] = "系统训练数据已就绪；仅用于演示，不得作为现场输入。"
+        report["message"] = "Training data ready. Demo only."
         report["repair_analysis"] = {
             "schema_version": "1.0",
             "suggestions": [],
@@ -1002,7 +1002,7 @@ async def dispatch_dashboard(request: Request) -> JSONResponse:
         status = (request.query_params.get("status") or "active").strip()
         allowed = {"active", "pending_approval", "superseded", "rejected", "all"}
         if status not in allowed:
-            raise ValueError("不支持的方案状态筛选。")
+            raise ValueError("Unsupported plan status filter.")
         plans = repository().list_recent_plans(
             limit=limit,
             status=None if status == "all" else status,
@@ -1099,7 +1099,7 @@ async def analytics_assistant(request: Request) -> JSONResponse:
     except Exception:
         LOGGER.exception("analytics_assistant_failed")
         return _error(
-            "智能分析暂时不可用，运营 Dashboard 和正式规划不受影响。",
+            "Analysis unavailable. Operational  Dashboard  and planning are unaffected.",
             503,
             "ANALYTICS_ASSISTANT_UNAVAILABLE",
         )
@@ -1172,14 +1172,14 @@ async def download_plan_artifact(request: Request):
         plan = repository().get_plan(request.path_params["plan_id"])
         requested = Path(request.path_params["artifact_name"]).name
         if requested not in {item["name"] for item in _plan_files(plan)}:
-            raise KeyError("找不到指定的方案产物。")
+            raise KeyError("Plan artifact not found.")
         run_dir = Path(plan["run_dir"]).resolve()
         candidate = run_dir / requested
         if not candidate.is_file():
             candidate = run_dir / "outputs" / requested
         resolved = candidate.resolve()
         if run_dir not in resolved.parents or not resolved.is_file():
-            raise KeyError("找不到指定的方案产物。")
+            raise KeyError("Plan artifact not found.")
         return FileResponse(resolved, filename=resolved.name)
     except KeyError as error:
         return _error(str(error), 404, "ARTIFACT_NOT_FOUND")
@@ -1346,13 +1346,13 @@ async def create_event(request: Request) -> JSONResponse:
         if snapshot_request_id:
             snapshot_record = repository().get_planning_request(snapshot_request_id)
             if snapshot_record["status"] != "CONFIRMED":
-                raise StateConflictError("新增产品数据尚未确认，不能提交动态调整。")
+                raise StateConflictError("Confirm added products before replanning.")
             snapshot_path = Path(str(snapshot_record.get("snapshot_path") or ""))
             if not snapshot_path.is_file():
-                raise StateConflictError("新增产品的确认快照不存在。")
+                raise StateConflictError("Added product snapshot missing.")
             actual_hash = hashlib.sha256(snapshot_path.read_bytes()).hexdigest()
             if actual_hash != snapshot_record.get("snapshot_sha256"):
-                raise StateConflictError("新增产品确认快照完整性检查失败。")
+                raise StateConflictError("Added product snapshot integrity failure.")
             payload["new_products"] = json.loads(
                 snapshot_path.read_text(encoding="utf-8")
             )
@@ -1418,13 +1418,13 @@ async def create_scheduled_event(request: Request) -> JSONResponse:
         if snapshot_request_id:
             snapshot_record = repository().get_planning_request(snapshot_request_id)
             if snapshot_record["status"] != "CONFIRMED":
-                raise StateConflictError("新增产品数据尚未确认，不能提交动态调整。")
+                raise StateConflictError("Confirm added products before replanning.")
             snapshot_path = Path(str(snapshot_record.get("snapshot_path") or ""))
             if not snapshot_path.is_file():
-                raise StateConflictError("新增产品的确认快照不存在。")
+                raise StateConflictError("Added product snapshot missing.")
             actual_hash = hashlib.sha256(snapshot_path.read_bytes()).hexdigest()
             if actual_hash != snapshot_record.get("snapshot_sha256"):
-                raise StateConflictError("新增产品确认快照完整性检查失败。")
+                raise StateConflictError("Added product snapshot integrity failure.")
             payload["new_products"] = json.loads(
                 snapshot_path.read_text(encoding="utf-8")
             )
@@ -1514,7 +1514,7 @@ async def start_continuous_stream(request: Request) -> JSONResponse:
     try:
         if not SETTINGS.allow_simulation_events:
             return _error(
-                "生产环境禁止启动模拟订单流。",
+                "Simulated orders disabled in production.",
                 403,
                 "SIMULATION_EVENTS_DISABLED",
             )
@@ -1535,7 +1535,7 @@ async def start_continuous_stream(request: Request) -> JSONResponse:
         requested_limit = min(int(payload["max_products"]), API_MAX_PRODUCTS)
         if product_count >= requested_limit:
             raise ValueError(
-                f"当前方案已有 {product_count} 件产品，必须将持续流上限设置得更高。"
+                f"Plan already contains  {product_count}  products. Increase stream limit."
             )
         stream = repository().start_continuous_stream(
             plan_id=plan_id,
@@ -1612,7 +1612,7 @@ async def unexpected_error(request: Request, error: Exception) -> JSONResponse:
         },
     )
     response = _error(
-        "服务未能完成该请求，请记录支持编号后联系系统管理员。",
+        "Request failed. Contact support with the reference ID.",
         500,
         "INTERNAL_SERVICE_ERROR",
     )
@@ -1628,7 +1628,7 @@ class APIKeyMiddleware(BaseHTTPMiddleware):
         )
         if API_KEY and not public_path:
             if request.headers.get("x-api-key") != API_KEY:
-                return _error("访问凭证无效或缺失。", 401, "UNAUTHORISED")
+                return _error("Missing or invalid credentials.", 401, "UNAUTHORISED")
         return await call_next(request)
 
 
@@ -1646,7 +1646,7 @@ class RequestControlMiddleware(BaseHTTPMiddleware):
             trusted_roles = request.headers.get("x-user-roles", "").strip()
             if not trusted_user or not trusted_roles:
                 response = _error(
-                    "生产业务接口需要可信的企业用户身份。",
+                    "Trusted enterprise identity required.",
                     403,
                     "TRUSTED_IDENTITY_REQUIRED",
                 )
@@ -1656,7 +1656,7 @@ class RequestControlMiddleware(BaseHTTPMiddleware):
             content_length = request.headers.get("content-length")
             if SETTINGS.production and content_length is None:
                 response = _error(
-                    "请求缺少内容长度信息。", 411, "CONTENT_LENGTH_REQUIRED"
+                    "Missing content length.", 411, "CONTENT_LENGTH_REQUIRED"
                 )
                 response.headers["x-request-id"] = request_id
                 return response
@@ -1672,7 +1672,7 @@ class RequestControlMiddleware(BaseHTTPMiddleware):
                     declared_size = body_limit + 1
                 if declared_size > body_limit:
                     response = _error(
-                        "上传或请求内容超过系统允许的大小。", 413, "REQUEST_TOO_LARGE"
+                        "Request too large.", 413, "REQUEST_TOO_LARGE"
                     )
                     response.headers["x-request-id"] = request_id
                     return response
@@ -1684,7 +1684,7 @@ class RequestControlMiddleware(BaseHTTPMiddleware):
                 body = await request.body()
                 if len(body) > SETTINGS.max_body_bytes:
                     response = _error(
-                        "上传或请求内容超过系统允许的大小。",
+                        "Request too large.",
                         413,
                         "REQUEST_TOO_LARGE",
                     )
@@ -1721,7 +1721,7 @@ class RequestControlMiddleware(BaseHTTPMiddleware):
                 count += 1
                 _RATE_LIMIT_WINDOWS[rate_key] = (stored_window, count)
             if count > limit:
-                response = _error("操作过于频繁，请稍后重试。", 429, "RATE_LIMITED")
+                response = _error("Too many requests. Try again later.", 429, "RATE_LIMITED")
                 response.headers["retry-after"] = "60"
                 response.headers["x-request-id"] = request_id
                 return response

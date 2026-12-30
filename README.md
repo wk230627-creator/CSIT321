@@ -1,5 +1,16 @@
 # UOW CSIT321 Backend Multi-Agent Design
 
+## Steel loading review demo
+
+Run **StartDemo.cmd** on Windows or run `python kai_demo.py` with Python 3.12 and Tk.
+Compare three synthetic plans, approve the recommendation, disable W02,
+then inspect the proposed handoff. Start a new simulation to test rejection.
+The demo records local decisions in SQLite. Reviewer names are self-reported.
+It does not dispatch real orders or run the production replanner.
+
+Based on [the teaching backend](https://github.com/YikunInitial/UOW_CSIT321_backend_design)
+at d26115a. The review workflow is in **Agents/plan_review.py**.
+
 This private teaching repository contains the backend multi-agent subsystem of an agentic steel batching and wagon-loading platform. It is intended to help CSIT321 students understand, test, and extend a realistic multi-agent application without exposing the production web interface, customer data, or research-result packages.
 
 ## 1. Project purpose

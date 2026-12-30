@@ -86,7 +86,7 @@ def test_dynamic_event_requires_business_target_for_product_changes() -> None:
     try:
         DynamicEventRequest(expected_version=1, event_type="Add products")
     except ValidationError as error:
-        assert "必须选择目标目的地" in str(error)
+        assert "Select a target destination" in str(error)
     else:
         raise AssertionError("Add products without a destination was accepted")
 
@@ -106,7 +106,7 @@ def test_dynamic_event_requires_business_target_for_product_changes() -> None:
             target_destination="Sydney",
         )
     except ValidationError as error:
-        assert "必须选择当前目的地" in str(error)
+        assert "Select the current destination" in str(error)
     else:
         raise AssertionError("Destination change without a source was accepted")
 
@@ -119,7 +119,7 @@ def test_dynamic_event_requires_business_target_for_product_changes() -> None:
             target_destination="Sydney",
         )
     except ValidationError as error:
-        assert "不能相同" in str(error)
+        assert "must differ" in str(error)
     else:
         raise AssertionError("No-op destination change was accepted")
 

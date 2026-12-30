@@ -39,7 +39,7 @@ def main():
     root = tk.Tk()
     root.title("CSIT321  |  Steel loading review")
     root.configure(bg="#f3f6f7")
-    root.option_add("*Font", "{Microsoft YaHei UI} 10")
+    root.option_add("*Font", "{Segoe UI} 10")
     actor = tk.StringVar(value="Kai Wu")
     comment = tk.StringVar()
     panel = tk.Frame(root, bg="white", padx=24, pady=14)
@@ -47,7 +47,7 @@ def main():
 
     def line(text, title=False, color="#17354a"):
         tk.Label(panel, text=text, fg=color, bg="white", anchor="w",
-                 font=("Microsoft YaHei UI", 12 if title else 10,
+                 font=("Segoe UI", 12 if title else 10,
                        "bold" if title else "normal")).pack(fill="x", pady=3)
 
     def new():
@@ -67,44 +67,44 @@ def main():
                 messagebox.showerror("Review", str(exc))
             render()
 
-        line(f"钢材配载审批    /    {PLAN}    v{v}       {status}     ·    模拟数据", True)
-        line("01    独立判断    /    Council", True, "#00746d")
+        line(f"Steel loading review    /    {PLAN}    v{v}       {status}     ·    Demo data", True)
+        line("01    Independent decision    /    Council", True, "#00746d")
         for name, check in data["checks"].items():
             e = check["EfficiencyAgent"]
             score = check["CoordinatorAgent"]["final_score"]
-            label = "安全否决：货物重叠" if check["SafetyAgent"]["veto"] else f"验证通过      综合分 {score:.4f}"
-            line(f"{name:12}     {e['wagon_count']} 节车皮     利用率 {e['average_area_utilisation']:.0%}       {label}")
+            label = "Veto: overlapping cargo" if check["SafetyAgent"]["veto"] else f"Passed      Score {score:.4f}"
+            line(f"{name:12}     {e['wagon_count']} wagons     Utilisation {e['average_area_utilisation']:.0%}       {label}")
         winner = data["selection"]["selected_candidate"]
         balance = data["checks"][winner]["BalanceAgent"]["score"]
-        line(f"推荐 {winner}：通过独立验证，综合排名第一。重量平衡分 {balance:.3f}。")
+        line(f"Recommended:  {winner} passed validation and ranked first. Balance:  {balance:.3f}.")
         for w in data["solution"]["wagons"]:
             line(w["wagon_id"]+"      |      "+"      |      ".join(p["material_no"] for p in w["products"]))
-        line("02    人工审批", True, "#00746d")
+        line("02    Human review", True, "#00746d")
         row = ttk.Frame(panel)
         row.pack(fill="x")
         def button(label, callback, enabled=True):
             ttk.Button(row, text=label, command=callback,
                        state="normal" if enabled else "disabled").pack(side="left", padx=3)
-        for label, var, width in [("审批人",actor,12),("意见",comment,20)]:
+        for label, var, width in [("Reviewer",actor,12),("Comment",comment,20)]:
             ttk.Label(row,text=label).pack(side="left")
             ttk.Entry(row,textvariable=var,width=width).pack(side="left")
-        button("批准", lambda: act("APPROVED",comment.get()), status=="PENDING")
-        button("退回", lambda: act("REJECTED",comment.get()), status=="PENDING")
-        line("03    变更影响", True, "#00746d")
+        button("Approve", lambda: act("APPROVED",comment.get()), status=="PENDING")
+        button("Return", lambda: act("REJECTED",comment.get()), status=="PENDING")
+        line("03    Change impact", True, "#00746d")
         row = ttk.Frame(panel)
         row.pack(fill="x")
         for w in data["solution"]["wagons"]:
             wid = w["wagon_id"]
-            button("模拟 "+wid+" 故障", lambda x=wid: act("DISABLE",x),status in ("APPROVED","PENDING"))
-        button("新一轮模拟",new)
+            button("Disable  "+wid+" ", lambda x=wid: act("DISABLE",x),status in ("APPROVED","PENDING"))
+        button("New simulation",new)
         logs = db.execute("SELECT version,recorded,actor,action,note FROM review_log "
                           "WHERE plan=? ORDER BY id DESC LIMIT 4",(PLAN,)).fetchall()
         if status=="SUPERSEDED":
             impact=json.loads(logs[0][-1])
-            line("待重排："+", ".join(impact["event"]["affected_product_ids"]) +
-                 "     可保留："+", ".join(impact["preserve"])+"     原方案已失效",True,"#ab4315")
-            button("查看交接数据",lambda: messagebox.showinfo("ReplanningCommand",json.dumps(impact["command"],indent=2)))
-        line("审批记录    /    UTC",True)
+            line("Reassign: "+", ".join(impact["event"]["affected_product_ids"]) +
+                 "     Keep: "+", ".join(impact["preserve"])+"     Plan invalidated",True,"#ab4315")
+            button("View handoff",lambda: messagebox.showinfo("ReplanningCommand",json.dumps(impact["command"],indent=2)))
+        line("Review history    /    UTC",True)
         for version,ts,who,event,note in logs:
             line(f"{ts}    v{version}    {who}    {event}    "+(note[:24] if event!="SUPERSEDED" else ""))
     if agent.current(PLAN):

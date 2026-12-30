@@ -26,20 +26,20 @@ from Agents.runtime_config import (
 )
 
 CORE_ALIASES: Dict[str, tuple[str, ...]] = {
-    "material_no": ("材料号", "物料号", "material_no", "material number", "product_id"),
-    "thickness": ("厚度", "thickness"),
-    "width": ("宽度", "带宽", "width"),
-    "outer_diameter": ("外径", "卷径", "直径", "outer_diameter", "outer diameter"),
-    "gross_weight_tonne": ("毛重", "毛重吨", "gross_weight_tonne", "gross weight"),
-    "net_weight_tonne": ("净重", "净重吨", "net_weight_tonne", "net weight"),
-    "destination": ("到站", "目的地", "收货地", "destination"),
+    "material_no": ("\u6750\u6599\u53f7", "\u7269\u6599\u53f7", "material_no", "material number", "product_id"),
+    "thickness": ("\u539a\u5ea6", "thickness"),
+    "width": ("\u5bbd\u5ea6", "\u5e26\u5bbd", "width"),
+    "outer_diameter": ("\u5916\u5f84", "\u5377\u5f84", "\u76f4\u5f84", "outer_diameter", "outer diameter"),
+    "gross_weight_tonne": ("\u6bdb\u91cd", "\u6bdb\u91cd\u5428", "gross_weight_tonne", "gross weight"),
+    "net_weight_tonne": ("\u51c0\u91cd", "\u51c0\u91cd\u5428", "net_weight_tonne", "net weight"),
+    "destination": ("\u5230\u7ad9", "\u76ee\u7684\u5730", "\u6536\u8d27\u5730", "destination"),
 }
 OPTIONAL_ALIASES: Dict[str, tuple[str, ...]] = {
-    "product_name": ("产品名称", "品名", "product_name", "product name", "description"),
-    "receiver": ("收货人", "收货单位", "receiver", "consignee"),
-    "contract_no": ("合同号", "合同编号", "contract_no", "contract number"),
-    "storage_location": ("库位", "库区", "storage_location", "storage location"),
-    "remarks": ("备注", "说明", "remarks", "remark", "note"),
+    "product_name": ("\u4ea7\u54c1\u540d\u79f0", "\u54c1\u540d", "product_name", "product name", "description"),
+    "receiver": ("\u6536\u8d27\u4eba", "\u6536\u8d27\u5355\u4f4d", "receiver", "consignee"),
+    "contract_no": ("\u5408\u540c\u53f7", "\u5408\u540c\u7f16\u53f7", "contract_no", "contract number"),
+    "storage_location": ("\u5e93\u4f4d", "\u5e93\u533a", "storage_location", "storage location"),
+    "remarks": ("\u5907\u6ce8", "\u8bf4\u660e", "remarks", "remark", "note"),
 }
 ALLOWED_SUFFIXES = frozenset({".xlsx", ".xls", ".csv", ".json"})
 LLM_ASSISTANCE_FILE = "llm_assistance.json"
@@ -52,8 +52,8 @@ NUMERIC_CORE_FIELDS = (
 )
 AUXILIARY_HEADER_MARKERS = frozenset(
     {
-        "车皮号",
-        "车号",
+        "\u8f66\u76ae\u53f7",
+        "\u8f66\u53f7",
         "wagonid",
         "wagonno",
         "wagonnumber",
@@ -82,7 +82,7 @@ def safe_filename(value: str, *, default: str = "upload.xlsx") -> str:
     stem = re.sub(r"[^0-9A-Za-z._\-\u4e00-\u9fff]+", "_", Path(name).stem)[:80]
     suffix = Path(name).suffix.lower()
     if suffix not in ALLOWED_SUFFIXES:
-        raise ValueError("仅支持 Excel、CSV 或 JSON 文件。")
+        raise ValueError("Only  Excel, CSV  or  JSON  files supported.")
     return f"{stem or 'upload'}{suffix}"
 
 
@@ -95,10 +95,10 @@ def read_dataframe(path: Path) -> pd.DataFrame:
     elif suffix == ".json":
         value = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(value, list):
-            raise ValueError("JSON 顶层必须是产品记录列表。")
+            raise ValueError("JSON Top level must be a list of products.")
         frame = pd.DataFrame(value)
     else:
-        raise ValueError("仅支持 Excel、CSV 或 JSON 文件。")
+        raise ValueError("Only  Excel, CSV  or  JSON  files supported.")
     # Preserve empty business columns: an empty but recognised core field must
     # remain visible so authoritative master data can fill it during review.
     attrs = dict(frame.attrs)
@@ -388,7 +388,7 @@ def _assisted_intake_report(cached: Dict[str, Any]) -> Dict[str, Any]:
         "planning_ready": True,
         "requires_assistance": False,
         "assistance_status": "completed",
-        "message": "智能字段识别已完成，规范产品数据可以进入人工核对。",
+        "message": "Field mapping complete. Review the products.",
         "record_count": len(products),
         "candidate_count": len(products),
         "invalid_product_count": 0,
@@ -427,7 +427,7 @@ def assist_intake(
     if infer_business_mapping(dataframe) is not None:
         return inspect_intake(source_path, max_products=max_products)
     if source_path.suffix.lower() not in {".xlsx", ".xls", ".json"}:
-        raise ValueError("该文件无法使用智能字段识别，请使用标准 Excel 或 JSON 模板。")
+        raise ValueError("Mapping failed. Use the standard  Excel  or  JSON  template.")
     assist_dir = intake_dir / "llm_assist"
     assist_dir.mkdir(parents=True, exist_ok=True)
     assist_source = source_path
@@ -449,9 +449,9 @@ def assist_intake(
     products = json.loads(products_path.read_text(encoding="utf-8"))
     issues = validate_product_records(products)
     if issues:
-        raise ValueError("智能字段识别后的数据验证未通过：" + "；".join(issues[:5]))
+        raise ValueError("Mapped data failed validation: " + "; ".join(issues[:5]))
     if len(products) > max_products:
-        raise ValueError(f"产品数量超过当前部署上限 {max_products}。")
+        raise ValueError(f"Product count exceeds limit  {max_products}.")
     audit.update(
         {
             "source_input_path": str(source_path),
@@ -567,12 +567,12 @@ def inspect_intake(
             issues = validate_product_records(records)
             if not issues:
                 if len(records) > max_products:
-                    raise ValueError(f"产品数量 {len(records)} 超过当前部署上限 {max_products}。")
+                    raise ValueError(f"Products {len(records)}  exceeds deployment limit  {max_products}.")
                 return {
                     "planning_ready": True,
                     "requires_assistance": False,
                     "canonical_json": True,
-                    "message": "规范 JSON 数据检查通过，可以确认后生成方案。",
+                    "message": "Canonical  JSON Checks passed. Confirm to generate a plan.",
                     "record_count": len(records),
                     "destination_count": len({str(item.get("destination")) for item in records}),
                     "invalid_product_count": 0,
@@ -588,9 +588,9 @@ def inspect_intake(
             "requires_assistance": llm_supported,
             "assistance_status": "pending" if llm_supported else "unavailable",
             "message": (
-                "尚未确认产品字段，必须先完成智能字段识别并核对产品预览。"
+                "Map fields and verify the preview first."
                 if llm_supported
-                else "核心字段名称无法确定；CSV 请使用标准字段模板。"
+                else "Cannot identify required fields. CSV Use the standard template."
             ),
             "columns": [str(item) for item in dataframe.columns],
             "record_count": None,
@@ -642,21 +642,21 @@ def inspect_intake(
     }
     total_invalid_count = invalid_count + len(implausible_weight_rows)
     if candidate_count > max_products:
-        raise ValueError(f"产品数量 {candidate_count} 超过当前部署上限 {max_products}。")
+        raise ValueError(f"Products {candidate_count}  exceeds deployment limit  {max_products}.")
     return {
         "planning_ready": bool(len(valid)) and total_invalid_count == 0 and duplicate_count == 0,
         "requires_assistance": False,
         "message": (
-            "数据检查通过，可以确认后生成方案。"
+            "Checks passed. Confirm to generate a plan."
             if total_invalid_count == 0 and duplicate_count == 0
             else (
-                f"发现 {duplicate_count} 条重复材料号记录，请修正后重新上传。"
+                f"Found  {duplicate_count}  duplicate material IDs. Correct and upload again."
                 if duplicate_count
                 else (
-                    f"发现 {len(implausible_weight_rows)} 条产品重量超过当前单件上限 "
-                    f"{MAX_SINGLE_PRODUCT_WEIGHT_TONNE:g} 吨，请核对重量单位和源数据。"
+                    f"Found  {len(implausible_weight_rows)}  products exceed the weight limit of  "
+                    f"{MAX_SINGLE_PRODUCT_WEIGHT_TONNE:g}  t. Check weight units and source data."
                     if implausible_weight_rows
-                    else f"仍有 {invalid_count} 条产品缺少有效核心字段。"
+                    else f"Remaining:  {invalid_count}  products missing required fields."
                 )
             )
         ),
@@ -699,9 +699,9 @@ def finalise_intake(
             products = json.loads(source_path.read_text(encoding="utf-8"))
             issues = validate_product_records(products)
             if issues:
-                raise ValueError("业务数据完整性检查未通过：" + "；".join(issues[:5]))
+                raise ValueError("Data integrity check failed: " + "; ".join(issues[:5]))
             if len(products) > max_products:
-                raise ValueError(f"产品数量超过当前部署上限 {max_products}。")
+                raise ValueError(f"Product count exceeds limit  {max_products}.")
             products_path = intake_dir / "products.json"
             products_path.write_text(json.dumps(products, ensure_ascii=False, indent=2), encoding="utf-8")
             now = datetime.now(timezone.utc).isoformat()
@@ -723,7 +723,7 @@ def finalise_intake(
             return {"products": products, "data_intake_audit": audit}
         cached_assistance = _load_llm_assistance(source_path)
         if cached_assistance is None:
-            raise ValueError("必须先完成智能字段识别并核对产品预览，才能进入规划。")
+            raise ValueError("Map fields and review products before planning.")
         products = list(cached_assistance["products"])
         products_path = intake_dir / "products.json"
         products_path.write_text(
@@ -756,7 +756,7 @@ def finalise_intake(
     accepted = list(dict.fromkeys(str(item) for item in accepted_repair_ids))
     unknown = set(accepted) - valid_ids
     if unknown:
-        raise ValueError("修复确认与当前源文件不一致，请重新预检。")
+        raise ValueError("Source changed. Repeat preflight.")
     repaired, mapping, changes = apply_confirmed_repairs(
         dataframe, mapping, analysis.suggestions, accepted
     )
@@ -765,23 +765,23 @@ def finalise_intake(
     products_frame, candidate_count, invalid_count = select_candidate_rows(repaired, mapping)
     row_classification = classify_business_rows(repaired, mapping)
     if invalid_count:
-        raise ValueError(f"仍有 {invalid_count} 条产品缺少有效核心字段，不能进入规划。")
+        raise ValueError(f"Remaining:  {invalid_count}  products lack required fields. Planning blocked.")
     if products_frame.empty:
-        raise ValueError("没有找到可用于规划的有效产品记录。")
+        raise ValueError("No valid products for planning.")
     duplicate_issues = duplicate_material_issues(repaired, mapping)
     if duplicate_issues:
         details = "；".join(
-            f"材料号 {item['material_no']}（源文件行 {', '.join(str(row) for row in item['source_rows'])}）"
+            f"\u6750\u6599\u53f7 {item['material_no']} (source row  {', '.join(str(row) for row in item['source_rows'])})"
             for item in duplicate_issues[:5]
         )
-        raise ValueError("存在重复材料号：" + details)
+        raise ValueError("Duplicate material IDs: " + details)
     if len(products_frame) > max_products:
-        raise ValueError(f"产品数量超过当前部署上限 {max_products}。")
+        raise ValueError(f"Product count exceeds limit  {max_products}.")
     products_path = intake_dir / "products.json"
     products = standardise_dataframe_with_mapping(products_frame, mapping, products_path)
     issues = validate_product_records(products)
     if issues:
-        raise ValueError("业务数据完整性检查未通过：" + "；".join(issues[:5]))
+        raise ValueError("Data integrity check failed: " + "; ".join(issues[:5]))
     now = datetime.now(timezone.utc).isoformat()
     audit = {
         "schema_version": "1.0",

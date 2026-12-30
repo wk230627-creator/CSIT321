@@ -1049,7 +1049,7 @@ Now return the JSON object for the actual raw customer request.
             cleaned = cleaned.replace("ton", "")
             cleaned = cleaned.replace("kg", "")
             cleaned = cleaned.replace("t", "")
-            cleaned = cleaned.replace("吨", "")
+            cleaned = cleaned.replace("\u5428", "")
             cleaned = cleaned.strip()
 
             try:

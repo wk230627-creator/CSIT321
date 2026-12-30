@@ -27,17 +27,17 @@ ALLOWED_INTENTS = {"analytics", "plan_explanation", "plan_comparison"}
 ALLOWED_TOPICS = {"overview", "wagon_count", "balance", "constraints", "council", "strategy"}
 ALLOWED_CHARTS = {"bar", "line", "table"}
 GROUP_LABELS = {
-    "province": "省份",
-    "destination": "目的地",
-    "plan_status": "方案状态",
-    "date": "方案日期",
+    "province": "Province",
+    "destination": "Destination",
+    "plan_status": "Plan status",
+    "date": "Plan date",
 }
 METRIC_LABELS = {
-    "dispatch_count": "计划车皮数",
-    "product_count": "产品数量",
-    "weight_tonne": "装载重量（吨）",
-    "average_weight_utilisation": "平均重量利用率",
-    "average_area_utilisation": "平均面积利用率",
+    "dispatch_count": "Scheduled wagons",
+    "product_count": "Products",
+    "weight_tonne": "Load (t)",
+    "average_weight_utilisation": "Mean weight utilisation",
+    "average_area_utilisation": "Mean area utilisation",
 }
 
 
@@ -58,17 +58,17 @@ def _json_object(text: str) -> dict[str, Any]:
 
 
 def _bounded_top_n(text: str) -> int | None:
-    match = re.search(r"(?:前|top)([0-9一二三四五六七八九十两]{1,3})", text, re.I)
+    match = re.search(r"(?:\u524d|top)([0-9\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d\u5341\u4e24]{1,3})", text, re.I)
     if not match:
         return None
     token = match.group(1)
     if token.isdigit():
         return min(max(int(token), 1), 50)
-    digits = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
-    if token == "十":
+    digits = {"\u4e00": 1, "\u4e8c": 2, "\u4e24": 2, "\u4e09": 3, "\u56db": 4, "\u4e94": 5, "\u516d": 6, "\u4e03": 7, "\u516b": 8, "\u4e5d": 9}
+    if token == "\u5341":
         value = 10
-    elif "十" in token:
-        left, right = token.split("十", 1)
+    elif "\u5341" in token:
+        left, right = token.split("\u5341", 1)
         value = digits.get(left, 1) * 10 + digits.get(right, 0)
     else:
         value = digits.get(token)
@@ -92,37 +92,37 @@ def deterministic_query_plan(
         previous_limit = min(max(int(previous.get("limit") or 10), 1), 50)
     except (TypeError, ValueError):
         previous_limit = 10
-    comparison = any(word in text for word in ("对比方案", "比较方案", "两个方案", "版本变化", "前后方案", "最近方案"))
-    explanation = any(word in text for word in ("为什么", "当前方案", "解释方案", "约束", "平衡", "Council", "council", "策略"))
+    comparison = any(word in text for word in ("\u5bf9\u6bd4\u65b9\u6848", "\u6bd4\u8f83\u65b9\u6848", "\u4e24\u4e2a\u65b9\u6848", "\u7248\u672c\u53d8\u5316", "\u524d\u540e\u65b9\u6848", "\u6700\u8fd1\u65b9\u6848"))
+    explanation = any(word in text for word in ("\u4e3a\u4ec0\u4e48", "\u5f53\u524d\u65b9\u6848", "\u89e3\u91ca\u65b9\u6848", "\u7ea6\u675f", "\u5e73\u8861", "Council", "council", "\u7b56\u7565"))
     intent = "plan_comparison" if comparison else ("plan_explanation" if explanation else "analytics")
-    if any(word in text for word in ("Council", "council", "候选")):
+    if any(word in text for word in ("Council", "council", "\u5019\u9009")):
         topic = "council"
-    elif "平衡" in text:
+    elif "\u5e73\u8861" in text:
         topic = "balance"
-    elif "约束" in text or "验证" in text:
+    elif "\u7ea6\u675f" in text or "\u9a8c\u8bc1" in text:
         topic = "constraints"
-    elif "策略" in text or "算法" in text:
+    elif "\u7b56\u7565" in text or "\u7b97\u6cd5" in text:
         topic = "strategy"
-    elif "车皮" in text:
+    elif "\u8f66\u76ae" in text:
         topic = "wagon_count"
     else:
         topic = "overview"
-    if any(word in text for word in ("目的地", "到站", "收货地", "城市")):
+    if any(word in text for word in ("\u76ee\u7684\u5730", "\u5230\u7ad9", "\u6536\u8d27\u5730", "\u57ce\u5e02")):
         group_by = "destination"
-    elif any(word in text for word in ("日期", "每天", "每日", "趋势")):
+    elif any(word in text for word in ("\u65e5\u671f", "\u6bcf\u5929", "\u6bcf\u65e5", "\u8d8b\u52bf")):
         group_by = "date"
-    elif any(word in text for word in ("状态", "生效", "待批准", "拒绝")):
+    elif any(word in text for word in ("\u72b6\u6001", "\u751f\u6548", "\u5f85\u6279\u51c6", "\u62d2\u7edd")):
         group_by = "plan_status"
     else:
         group_by = previous_group
 
-    if "面积" in text:
+    if "\u9762\u79ef" in text:
         metric = "average_area_utilisation"
-    elif any(word in text for word in ("重量利用率", "利用率", "载重率", "载重利用率")):
+    elif any(word in text for word in ("\u91cd\u91cf\u5229\u7528\u7387", "\u5229\u7528\u7387", "\u8f7d\u91cd\u7387", "\u8f7d\u91cd\u5229\u7528\u7387")):
         metric = "average_weight_utilisation"
-    elif any(word in text for word in ("总重量", "装载重量", "吨位")):
+    elif any(word in text for word in ("\u603b\u91cd\u91cf", "\u88c5\u8f7d\u91cd\u91cf", "\u5428\u4f4d")):
         metric = "weight_tonne"
-    elif any(word in text for word in ("产品", "材料", "货物")):
+    elif any(word in text for word in ("\u4ea7\u54c1", "\u6750\u6599", "\u8d27\u7269")):
         metric = "product_count"
     else:
         metric = previous_metric
@@ -130,14 +130,14 @@ def deterministic_query_plan(
     requested_limit = _bounded_top_n(text)
     limit = requested_limit if requested_limit is not None else previous_limit
     previous_sort = str(previous.get("sort") or "desc")
-    direction = "asc" if any(word in text for word in ("最低", "最少", "最差", "低到高")) else (previous_sort if previous_sort in {"asc", "desc"} else "desc")
-    if any(word in text for word in ("最高", "最多", "高到低")):
+    direction = "asc" if any(word in text for word in ("\u6700\u4f4e", "\u6700\u5c11", "\u6700\u5dee", "\u4f4e\u5230\u9ad8")) else (previous_sort if previous_sort in {"asc", "desc"} else "desc")
+    if any(word in text for word in ("\u6700\u9ad8", "\u6700\u591a", "\u9ad8\u5230\u4f4e")):
         direction = "desc"
-    chart_type = "line" if any(word in text for word in ("折线", "趋势", "变化曲线")) else ("table" if "表格" in text else "bar")
+    chart_type = "line" if any(word in text for word in ("\u6298\u7ebf", "\u8d8b\u52bf", "\u53d8\u5316\u66f2\u7ebf")) else ("table" if "\u8868\u683c" in text else "bar")
     known_provinces = sorted({str(row.get("province") or "") for row in rows if row.get("province")}, key=len, reverse=True)
     known_destinations = sorted({str(row.get("destination") or "") for row in rows if row.get("destination")}, key=len, reverse=True)
     filters: dict[str, str] = {}
-    province = next((value for value in known_provinces if value in text or value.removesuffix("省") in text), "")
+    province = next((value for value in known_provinces if value in text or value.removesuffix("\u7701") in text), "")
     destination = next((value for value in known_destinations if value in text), "")
     if province:
         filters["province"] = province
@@ -220,7 +220,7 @@ def execute_query_plan(rows: Iterable[Mapping[str, Any]], plan: Mapping[str, Any
             filtered.append(row)
     groups: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
     for row in filtered:
-        key = str(row.get(plan["group_by"]) or "未映射")
+        key = str(row.get(plan["group_by"]) or "Unmapped")
         groups[key].append(row)
     metric = str(plan["metric"])
     result: list[dict[str, Any]] = []
@@ -257,60 +257,60 @@ def _plan_details(plan: Mapping[str, Any], topic: str) -> tuple[str, list[dict[s
     strategy = plan.get("strategy") or {}
     council = plan.get("council") or {}
     common = [
-        {"label": "方案版本", "value": f"{plan.get('plan_id', '—')} · v{plan.get('version', 0)}"},
-        {"label": "产品数量", "value": int(summary.get("total_products") or 0)},
-        {"label": "使用车皮", "value": int(summary.get("wagon_count") or score.get("wagon_count") or 0)},
-        {"label": "平均面积利用率", "value": _value(score.get("average_area_utilisation"))},
+        {"label": "Plan version", "value": f"{plan.get('plan_id', '—')} · v{plan.get('version', 0)}"},
+        {"label": "Products", "value": int(summary.get("total_products") or 0)},
+        {"label": "Wagons used", "value": int(summary.get("wagon_count") or score.get("wagon_count") or 0)},
+        {"label": "Mean area utilisation", "value": _value(score.get("average_area_utilisation"))},
     ]
     if topic == "balance":
         count = max(1, int(summary.get("wagon_count") or score.get("wagon_count") or 1))
         details = common[:3] + [
-            {"label": "单车平均前后平衡惩罚", "value": _value(_value(score.get("front_rear_balance_penalty"), 6) / count, 6)},
-            {"label": "单车平均左右平衡惩罚", "value": _value(_value(score.get("left_right_balance_penalty"), 6) / count, 6)},
-            {"label": "单车平均对角平衡惩罚", "value": _value(_value(score.get("diagonal_balance_penalty"), 6) / count, 6)},
+            {"label": "Mean longitudinal penalty", "value": _value(_value(score.get("front_rear_balance_penalty"), 6) / count, 6)},
+            {"label": "Mean lateral penalty", "value": _value(_value(score.get("left_right_balance_penalty"), 6) / count, 6)},
+            {"label": "Mean diagonal penalty", "value": _value(_value(score.get("diagonal_balance_penalty"), 6) / count, 6)},
         ]
-        answer = "当前方案在装载坐标计算中同时评价前后、左右和对角平衡；数值来自最终方案评分，不由 LLM 推测。"
+        answer = "The final score measures longitudinal, lateral and diagonal balance; it is not an estimate by  LLM ."
     elif topic == "constraints":
         details = common[:3] + [
-            {"label": "独立验证", "value": "PASS" if validation.get("is_valid") else "CHECK"},
-            {"label": "约束违规", "value": int(validation.get("violation_count") or 0)},
-            {"label": "超载 / 越界 / 重叠", "value": f"{int(validation.get('overweight_violation_count') or 0)} / {int(validation.get('boundary_violation_count') or 0)} / {int(validation.get('overlap_violation_count') or 0)}"},
+            {"label": "Independent validation", "value": "PASS" if validation.get("is_valid") else "CHECK"},
+            {"label": "Violations", "value": int(validation.get("violation_count") or 0)},
+            {"label": "Overload / Out of bounds / Overlap", "value": f"{int(validation.get('overweight_violation_count') or 0)} / {int(validation.get('boundary_violation_count') or 0)} / {int(validation.get('overlap_violation_count') or 0)}"},
         ]
-        answer = "方案只有在产品完整性、重量、边界、重叠和尺寸检查全部通过后才能进入批准流程。"
+        answer = "Approval requires full product coverage, valid weights and dimensions, and no overlaps or boundary violations."
     elif topic == "council":
         details = common[:3] + [
-            {"label": "Council 选择", "value": council.get("selected_candidate") or "未启用"},
-            {"label": "候选策略", "value": council.get("selected_strategy") or strategy.get("applied_strategy") or "—"},
-            {"label": "次优候选", "value": council.get("runner_up") or "—"},
+            {"label": "Council  selection", "value": council.get("selected_candidate") or "Disabled"},
+            {"label": "Candidate strategies", "value": council.get("selected_strategy") or strategy.get("applied_strategy") or "—"},
+            {"label": "Runner-up", "value": council.get("runner_up") or "—"},
         ]
-        answer = "Council 对通过 SafetyAgent 筛查的候选进行效率、平衡、运营和时间评价；这里展示的是实际选择记录。"
+        answer = "Council  evaluates candidates passing  SafetyAgent  for efficiency, balance, operations and time. These are recorded results."
     elif topic == "strategy":
         details = common + [
-            {"label": "请求策略", "value": strategy.get("requested_strategy") or "—"},
-            {"label": "实际执行策略", "value": strategy.get("applied_strategy") or "—"},
-            {"label": "目标函数值", "value": _value(score.get("objective_score"), 2)},
+            {"label": "Requested strategy", "value": strategy.get("requested_strategy") or "—"},
+            {"label": "Applied strategy", "value": strategy.get("applied_strategy") or "—"},
+            {"label": "Objective", "value": _value(score.get("objective_score"), 2)},
         ]
-        answer = "LLM或规则可以提出策略建议，但实际执行策略经过有界策略检查，并由优化模块和独立验证器完成计算与把关。"
+        answer = "LLM and rule suggestions are bounded, optimised and independently validated."
     else:
         details = common + [
-            {"label": "重量利用率", "value": _value(score.get("average_weight_utilisation"))},
-            {"label": "独立验证", "value": "PASS" if validation.get("is_valid") else "CHECK"},
-            {"label": "实际策略", "value": strategy.get("applied_strategy") or "—"},
+            {"label": "Weight utilisation", "value": _value(score.get("average_weight_utilisation"))},
+            {"label": "Independent validation", "value": "PASS" if validation.get("is_valid") else "CHECK"},
+            {"label": "Applied strategy", "value": strategy.get("applied_strategy") or "—"},
         ]
-        answer = "这是当前数据范围内最新、且通过产物完整性检查的方案摘要。所有数值均直接读取持久化方案证据。"
+        answer = "Latest verified plan, based on stored evidence."
     return answer, details
 
 
 def _comparison_details(plans: list[Mapping[str, Any]]) -> tuple[str, list[dict[str, Any]]]:
     if len(plans) < 2:
-        return "当前只有一个可验证的方案，尚不足以进行历史方案比较。", []
+        return "Only one verified plan is available. Comparison requires two.", []
     current, previous = plans[0], plans[1]
     metrics = [
-        ("产品数量", "total_products", "summary"),
-        ("车皮数量", "wagon_count", "summary"),
-        ("平均面积利用率", "average_area_utilisation", "score"),
-        ("目标函数值", "objective_score", "score"),
-        ("约束违规", "violation_count", "validation"),
+        ("Products", "total_products", "summary"),
+        ("Wagon count", "wagon_count", "summary"),
+        ("Mean area utilisation", "average_area_utilisation", "score"),
+        ("Objective", "objective_score", "score"),
+        ("Violations", "violation_count", "validation"),
     ]
     details: list[dict[str, Any]] = []
     for label, key, section in metrics:
@@ -320,7 +320,7 @@ def _comparison_details(plans: list[Mapping[str, Any]]) -> tuple[str, list[dict[
     def short_id(value: Any) -> str:
         text = str(value or "—")
         return f"{text[:13]}…{text[-4:]}" if len(text) > 20 else text
-    answer = f"已比较最新两个可验证方案：{short_id(previous.get('plan_id'))} v{previous.get('version')} → {short_id(current.get('plan_id'))} v{current.get('version')}。差异由后端直接计算。"
+    answer = f"Latest two verified plans: {short_id(previous.get('plan_id'))} v{previous.get('version')} → {short_id(current.get('plan_id'))} v{current.get('version')}. Differences calculated by the backend."
     return answer, details
 
 
@@ -358,26 +358,26 @@ def answer_analytics_question(
         if evidence_plans:
             summary, details = _plan_details(evidence_plans[0], plan["topic"])
         else:
-            summary = "当前没有通过完整性检查的方案可以解释。"
+            summary = "No verified plan available."
     elif plan["intent"] == "plan_comparison":
         summary, details = _comparison_details(evidence_plans)
     elif results:
         leader = results[0]
         unit = "%" if "utilisation" in plan["metric"] else {
-            "weight_tonne": " 吨", "dispatch_count": " 节", "product_count": " 件"
+            "weight_tonne": "  t", "dispatch_count": "  wagons", "product_count": "  items"
         }.get(plan["metric"], "")
         display_value = f"{leader['value'] * 100:.1f}" if "utilisation" in plan["metric"] else f"{leader['value']:g}"
         geographic_region = plan["filters"].get("geographic_region")
         if geographic_region:
             total = sum(item["value"] for item in results) if plan["metric"] in {"dispatch_count", "product_count", "weight_tonne"} else None
-            total_unit = {"weight_tonne": " 吨", "dispatch_count": " 节计划车皮", "product_count": " 件产品"}.get(plan["metric"], "")
-            total_text = f"，合计 {total:g}{total_unit}" if total is not None else ""
-            group_noun = "目的地城市" if plan["group_by"] == "destination" else "分组"
-            summary = f"按版本化地理目录识别出 {len(results)} 个{REGION_LABELS[geographic_region]}{group_noun}{total_text}；其中{leader['group']}的{metric_label}为 {display_value}{unit}。"
+            total_unit = {"weight_tonne": "  t", "dispatch_count": "  scheduled wagons", "product_count": "  products"}.get(plan["metric"], "")
+            total_text = f", total  {total:g}{total_unit}" if total is not None else ""
+            group_noun = "Destination city" if plan["group_by"] == "destination" else "Group"
+            summary = f"Versioned geographic lookup found  {len(results)}  {REGION_LABELS[geographic_region]}{group_noun}{total_text}; {leader['group']} {metric_label}:  {display_value}{unit}."
         else:
-            summary = f"在当前数据范围内，{leader['group']}的{metric_label}为 {display_value}{unit}。共返回 {len(results)} 个分组。"
+            summary = f"In the current scope, {leader['group']} {metric_label}:  {display_value}{unit}. Returned  {len(results)}  groups."
     else:
-        summary = "当前筛选条件下没有可用于计算的已验证计划车皮。"
+        summary = "No verified wagons match the filters."
     geographic_region = plan["filters"].get("geographic_region")
     geography_resolution = None
     if geographic_region:
@@ -389,7 +389,7 @@ def answer_analytics_question(
             "matched_record_count": sum(value is True for value in states),
             "excluded_record_count": sum(value is False for value in states),
             "unresolved_record_count": sum(value is None for value in states),
-            "policy": "城市级目录优先；跨江或证据不足的目的地不进行推测。",
+            "policy": "City data takes priority. Ambiguous locations are not inferred.",
         }
     return {
         "answer": summary,
@@ -402,7 +402,7 @@ def answer_analytics_question(
         "columns": [
             {"key": "group", "label": group_label, "format": "text"},
             {"key": "value", "label": metric_label, "format": "percent" if "utilisation" in plan["metric"] else "number"},
-            {"key": "record_count", "label": "参与计算的车皮记录", "format": "integer"},
+            {"key": "record_count", "label": "Wagons included", "format": "integer"},
         ],
         "rows": results,
         "chart": {"type": plan["chart_type"], "category_key": "group", "value_key": "value"},
@@ -413,6 +413,6 @@ def answer_analytics_question(
             "plan_count": dashboard.get("summary", {}).get("plan_count", 0),
             "dispatch_record_count": len(rows),
             "generated_at": dashboard.get("generated_at"),
-            "scope_note": "仅统计通过完整性检查和独立验证的计划车皮；不代表现场已经完成发车。",
+            "scope_note": "Verified planned wagons only, not actual dispatches.",
         },
     }

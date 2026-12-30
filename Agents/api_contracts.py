@@ -109,15 +109,15 @@ class DynamicEventRequest(StrictRequest):
         if requires_target:
             target_destination = (self.target_destination or "").strip()
             if not target_destination:
-                raise ValueError("新增产品或变更目的地时，必须选择目标目的地。")
+                raise ValueError("Select a target destination when adding products or changing destinations.")
             self.target_destination = target_destination
         if self.event_type == "Change destination":
             source_destination = (self.source_destination or "").strip()
             if not source_destination:
-                raise ValueError("变更目的地时，必须选择当前目的地。")
+                raise ValueError("Select the current destination before changing it.")
             self.source_destination = source_destination
             if self.source_destination == self.target_destination:
-                raise ValueError("当前目的地和新目的地不能相同。")
+                raise ValueError("Current and target destinations must differ.")
             self.affected_product_ids = [
                 str(item).strip()
                 for item in self.affected_product_ids
@@ -127,21 +127,21 @@ class DynamicEventRequest(StrictRequest):
                 self.affected_product_ids
                 and len(self.affected_product_ids) != self.product_count
             ):
-                raise ValueError("所选材料数量必须与变更产品数量一致。")
+                raise ValueError("Selected material count must match the change count.")
         if self.event_type == "Add products":
             if self.add_product_mode == "provided":
                 if not self.new_products and not self.new_products_request_id:
-                    raise ValueError("真实新增产品模式必须提供已确认的数据请求。")
+                    raise ValueError("Real additions require a confirmed request.")
                 if self.new_products and self.new_products_request_id:
-                    raise ValueError("真实新增产品不能同时提交浏览器数据和后端快照。")
+                    raise ValueError("Do not combine browser data and a snapshot.")
                 if self.new_products:
                     self.product_count = len(self.new_products)
             elif self.new_products:
-                raise ValueError("模拟新增模式不能同时提交真实产品数据。")
+                raise ValueError("Simulation cannot include real product data.")
         if self.event_type == "Disable wagon":
             disabled_wagon_id = (self.disabled_wagon_id or "").strip()
             if not disabled_wagon_id:
-                raise ValueError("车皮不可用时，必须选择车皮编号。")
+                raise ValueError("Select a wagon ID.")
             self.disabled_wagon_id = disabled_wagon_id
         if self.event_type == "Cancel products":
             self.affected_product_ids = [
@@ -150,9 +150,9 @@ class DynamicEventRequest(StrictRequest):
                 if str(item).strip()
             ]
             if not self.affected_product_ids:
-                raise ValueError("取消订单时必须明确选择需要取消的材料。")
+                raise ValueError("Select materials to cancel.")
             if len(self.affected_product_ids) != self.product_count:
-                raise ValueError("所选取消材料数量必须与取消产品数量一致。")
+                raise ValueError("Selection must match cancellation count.")
         return self
 
 
@@ -174,7 +174,7 @@ class ContinuousStreamStartRequest(StrictRequest):
     @model_validator(mode="after")
     def validate_intervals(self) -> "ContinuousStreamStartRequest":
         if self.max_interval_seconds < self.min_interval_seconds:
-            raise ValueError("最长接单间隔不能小于最短接单间隔。")
+            raise ValueError("Maximum interval must not be below minimum.")
         return self
 
 

@@ -7,15 +7,15 @@ def source_dataframe() -> pd.DataFrame:
     return pd.DataFrame(
         [
             {
-                "材料号": " P-001 ",
-                "厚度": 1.2,
-                "宽度": 1000.0,
-                "外径": 1500.0,
-                "毛重": 20.0,
-                "净重": 19.8,
-                "到站": "Sydny",
-                "收货单位": None,
-                "备注": "  Priority   delivery  ",
+                "\u6750\u6599\u53f7": " P-001 ",
+                "\u539a\u5ea6": 1.2,
+                "\u5bbd\u5ea6": 1000.0,
+                "\u5916\u5f84": 1500.0,
+                "\u6bdb\u91cd": 20.0,
+                "\u51c0\u91cd": 19.8,
+                "\u5230\u7ad9": "Sydny",
+                "\u6536\u8d27\u5355\u4f4d": None,
+                "\u5907\u6ce8": "  Priority   delivery  ",
             }
         ]
     )
@@ -23,15 +23,15 @@ def source_dataframe() -> pd.DataFrame:
 
 def mapping() -> dict[str, str]:
     return {
-        "material_no": "材料号",
-        "thickness": "厚度",
-        "width": "宽度",
-        "outer_diameter": "外径",
-        "gross_weight_tonne": "毛重",
-        "net_weight_tonne": "净重",
-        "destination": "到站",
-        "receiver": "收货单位",
-        "remarks": "备注",
+        "material_no": "\u6750\u6599\u53f7",
+        "thickness": "\u539a\u5ea6",
+        "width": "\u5bbd\u5ea6",
+        "outer_diameter": "\u5916\u5f84",
+        "gross_weight_tonne": "\u6bdb\u91cd",
+        "net_weight_tonne": "\u51c0\u91cd",
+        "destination": "\u5230\u7ad9",
+        "receiver": "\u6536\u8d27\u5355\u4f4d",
+        "remarks": "\u5907\u6ce8",
     }
 
 

@@ -239,7 +239,7 @@ class MultiAgentCouncilTest(unittest.TestCase):
                 "evaluation_matrix": [
                     {
                         "candidate": "A",
-                        "destination": "昆明王家营站",
+                        "destination": "\u6606\u660e\u738b\u5bb6\u8425\u7ad9",
                         "safety_veto_reasons": [],
                     }
                 ],
@@ -258,9 +258,9 @@ class MultiAgentCouncilTest(unittest.TestCase):
                 )
             )
             self.assertTrue(decision["enabled"])
-            self.assertEqual(matrix[0]["destination"], "昆明王家营站")
+            self.assertEqual(matrix[0]["destination"], "\u6606\u660e\u738b\u5bb6\u8425\u7ad9")
             self.assertIn(
-                "昆明王家营站",
+                "\u6606\u660e\u738b\u5bb6\u8425\u7ad9",
                 Path(artifacts["evaluation_matrix_csv"]).read_text(
                     encoding="utf-8-sig"
                 ),

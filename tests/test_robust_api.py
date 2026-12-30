@@ -164,7 +164,7 @@ def test_unhandled_dependency_error_is_structured_and_process_stays_live(
     assert failed.status_code == 500
     assert failed.json()["error"] == {
         "code": "INTERNAL_SERVICE_ERROR",
-        "message": "服务未能完成该请求，请记录支持编号后联系系统管理员。",
+        "message": "Request failed. Contact support with the reference ID.",
     }
     assert failed.headers["x-request-id"] == "fault-test-001"
     assert "sensitive" not in failed.text
@@ -195,7 +195,7 @@ def test_browser_intake_uses_server_side_validation_and_confirmation(
 ) -> None:
     _configure_isolated_api(tmp_path, monkeypatch)
     csv_payload = (
-        "材料号,厚度,宽度,外径,毛重,净重,目的地,备注\n"
+        "\u6750\u6599\u53f7,\u539a\u5ea6,\u5bbd\u5ea6,\u5916\u5f84,\u6bdb\u91cd,\u51c0\u91cd,Destination,\u5907\u6ce8\n"
         "C001,1.2,1000,1200,10.0,9.8,Sydney, normal delivery \n"
     ).encode("utf-8")
 
@@ -322,11 +322,11 @@ def test_browser_intake_classifies_embedded_wagon_sections_without_losing_produc
 ) -> None:
     _configure_isolated_api(tmp_path, monkeypatch)
     source = (
-        "材料号,厚度,宽度,外径,毛重,净重,到站\n"
+        "\u6750\u6599\u53f7,\u539a\u5ea6,\u5bbd\u5ea6,\u5916\u5f84,\u6bdb\u91cd,\u51c0\u91cd,\u5230\u7ad9\n"
         "P001,1.2,1000,1200,10.0,9.8,Sydney\n"
-        "车皮号,钢支架,数量,钢支架号,,,\n"
+        "\u8f66\u76ae\u53f7,\u94a2\u652f\u67b6,\u6570\u91cf,\u94a2\u652f\u67b6\u53f7,,,\n"
         "1660216,C1,3,13102,5479,1300,\n"
-        "材料号,厚度,宽度,外径,毛重,净重,到站\n"
+        "\u6750\u6599\u53f7,\u539a\u5ea6,\u5bbd\u5ea6,\u5916\u5f84,\u6bdb\u91cd,\u51c0\u91cd,\u5230\u7ad9\n"
         "P002,1.5,1100,1300,11.0,10.8,Melbourne\n"
     ).encode("utf-8")
 
@@ -363,7 +363,7 @@ def test_browser_intake_still_blocks_an_incomplete_product_row(
 ) -> None:
     _configure_isolated_api(tmp_path, monkeypatch)
     source = (
-        "材料号,厚度,宽度,外径,毛重,净重,到站\n"
+        "\u6750\u6599\u53f7,\u539a\u5ea6,\u5bbd\u5ea6,\u5916\u5f84,\u6bdb\u91cd,\u51c0\u91cd,\u5230\u7ad9\n"
         "P001,1.2,1000,1200,10.0,9.8,Sydney\n"
         "P002,1.5,1100,1300,11.0,10.8,\n"
     ).encode("utf-8")
@@ -396,23 +396,23 @@ def test_excel_structure_discovery_finds_title_row_and_product_sheet(
 ) -> None:
     _configure_isolated_api(tmp_path, monkeypatch)
     products = pd.DataFrame([
-        {"材料号": "S001", "厚度": 1.2, "宽度": 1000, "外径": 1200, "毛重": 10, "净重": 9.8, "到站": "Sydney"}
+        {"\u6750\u6599\u53f7": "S001", "\u539a\u5ea6": 1.2, "\u5bbd\u5ea6": 1000, "\u5916\u5f84": 1200, "\u6bdb\u91cd": 10, "\u51c0\u91cd": 9.8, "\u5230\u7ad9": "Sydney"}
     ])
     payload = _excel_bytes(
-        {"说明": pd.DataFrame({"使用说明": ["请勿修改模板"]}), "产品清单": products},
-        startrows={"产品清单": 3},
+        {"\u8bf4\u660e": pd.DataFrame({"\u4f7f\u7528\u8bf4\u660e": ["\u8bf7\u52ff\u4fee\u6539\u6a21\u677f"]}), "\u4ea7\u54c1\u6e05\u5355": products},
+        startrows={"\u4ea7\u54c1\u6e05\u5355": 3},
     )
 
     with TestClient(backend_api.app) as client:
         response = client.post(
             "/v1/data-intakes",
-            files={"file": ("多工作表产品清单.xlsx", payload, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+            files={"file": ("\u591a\u5de5\u4f5c\u8868\u4ea7\u54c1\u6e05\u5355.xlsx", payload, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
         )
 
     assert response.status_code == 201
     report = response.json()
     assert report["planning_ready"] is True
-    assert report["input_structure"]["selected_sheet"] == "产品清单"
+    assert report["input_structure"]["selected_sheet"] == "\u4ea7\u54c1\u6e05\u5355"
     assert report["input_structure"]["header_row"] == 4
     assert report["record_count"] == 1
 
@@ -422,13 +422,13 @@ def test_duplicate_material_number_is_blocked_during_precheck(
 ) -> None:
     _configure_isolated_api(tmp_path, monkeypatch)
     rows = pd.DataFrame([
-        {"材料号": "D001", "厚度": 1.2, "宽度": 1000, "外径": 1200, "毛重": 10, "净重": 9.8, "到站": "Sydney"},
-        {"材料号": "D001", "厚度": 1.2, "宽度": 1000, "外径": 1200, "毛重": 10, "净重": 9.8, "到站": "Melbourne"},
+        {"\u6750\u6599\u53f7": "D001", "\u539a\u5ea6": 1.2, "\u5bbd\u5ea6": 1000, "\u5916\u5f84": 1200, "\u6bdb\u91cd": 10, "\u51c0\u91cd": 9.8, "\u5230\u7ad9": "Sydney"},
+        {"\u6750\u6599\u53f7": "D001", "\u539a\u5ea6": 1.2, "\u5bbd\u5ea6": 1000, "\u5916\u5f84": 1200, "\u6bdb\u91cd": 10, "\u51c0\u91cd": 9.8, "\u5230\u7ad9": "Melbourne"},
     ])
     with TestClient(backend_api.app) as client:
         response = client.post(
             "/v1/data-intakes",
-            files={"file": ("重复材料号.xlsx", _excel_bytes({"产品": rows}), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+            files={"file": ("duplicate material IDs.xlsx", _excel_bytes({"\u4ea7\u54c1": rows}), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
         )
         report = response.json()
         confirmation = client.post(
@@ -442,7 +442,7 @@ def test_duplicate_material_number_is_blocked_during_precheck(
     assert report["blocking_issues"][0]["material_no"] == "D001"
     assert report["blocking_issues"][0]["source_rows"] == [2, 3]
     assert confirmation.status_code == 422
-    assert "重复材料号" in confirmation.json()["error"]["message"]
+    assert "duplicate material IDs" in confirmation.json()["error"]["message"]
 
 
 def test_llm_assistance_is_a_blocking_intermediate_state(
@@ -450,7 +450,7 @@ def test_llm_assistance_is_a_blocking_intermediate_state(
 ) -> None:
     _configure_isolated_api(tmp_path, monkeypatch)
     unknown_columns = pd.DataFrame([
-        {"编号列": "L001", "规格一": 1.2, "规格二": 1000, "规格三": 1200, "重量一": 10, "重量二": 9.8, "地点列": "Sydney"}
+        {"\u7f16\u53f7\u5217": "L001", "\u89c4\u683c\u4e00": 1.2, "\u89c4\u683c\u4e8c": 1000, "\u89c4\u683c\u4e09": 1200, "\u91cd\u91cf\u4e00": 10, "\u91cd\u91cf\u4e8c": 9.8, "\u5730\u70b9\u5217": "Sydney"}
     ])
 
     def fake_llm_recovery(uploaded_file, run_dir, **kwargs):
@@ -461,7 +461,7 @@ def test_llm_assistance_is_a_blocking_intermediate_state(
         }]
         output = run_dir / "products.json"
         output.write_text(json.dumps(products, ensure_ascii=False), encoding="utf-8")
-        return output, {"llm_called": True, "field_mapping": {"material_no": "编号列"}}
+        return output, {"llm_called": True, "field_mapping": {"material_no": "\u7f16\u53f7\u5217"}}
 
     monkeypatch.setattr(
         "Agents.business_intake_service.save_uploaded_products", fake_llm_recovery
@@ -469,7 +469,7 @@ def test_llm_assistance_is_a_blocking_intermediate_state(
     with TestClient(backend_api.app) as client:
         inspected = client.post(
             "/v1/data-intakes",
-            files={"file": ("非标准字段.xlsx", _excel_bytes({"业务清单": unknown_columns}), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+            files={"file": ("\u975e\u6807\u51c6\u5b57\u6bb5.xlsx", _excel_bytes({"\u4e1a\u52a1\u6e05\u5355": unknown_columns}), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
         ).json()
         blocked = client.post(
             f"/v1/data-intakes/{inspected['intake_id']}/confirm",
@@ -496,7 +496,7 @@ def test_simplified_planning_request_exposes_one_next_action(
 ) -> None:
     run_root = _configure_isolated_api(tmp_path, monkeypatch)
     source = (
-        "材料号,厚度,宽度,外径,毛重,净重,到站\n"
+        "\u6750\u6599\u53f7,\u539a\u5ea6,\u5bbd\u5ea6,\u5916\u5f84,\u6bdb\u91cd,\u51c0\u91cd,\u5230\u7ad9\n"
         "P001,1.2,1000,1200,10.0,9.8,Sydney\n"
     ).encode("utf-8")
     with TestClient(backend_api.app) as client:
@@ -557,7 +557,7 @@ def test_production_planning_actions_require_gateway_identity(
         replace(backend_api.SETTINGS, environment="production"),
     )
     source = (
-        "材料号,厚度,宽度,外径,毛重,净重,到站\n"
+        "\u6750\u6599\u53f7,\u539a\u5ea6,\u5bbd\u5ea6,\u5916\u5f84,\u6bdb\u91cd,\u51c0\u91cd,\u5230\u7ad9\n"
         "P001,1.2,1000,1200,10.0,9.8,Sydney\n"
     ).encode("utf-8")
     trusted_headers = {
@@ -676,7 +676,7 @@ def test_simplified_request_runs_llm_assistance_automatically(
 ) -> None:
     _configure_isolated_api(tmp_path, monkeypatch)
     unknown_columns = pd.DataFrame([
-        {"编号列": "L001", "规格一": 1.2, "规格二": 1000, "规格三": 1200, "重量一": 10, "重量二": 9.8, "地点列": "Sydney"}
+        {"\u7f16\u53f7\u5217": "L001", "\u89c4\u683c\u4e00": 1.2, "\u89c4\u683c\u4e8c": 1000, "\u89c4\u683c\u4e09": 1200, "\u91cd\u91cf\u4e00": 10, "\u91cd\u91cf\u4e8c": 9.8, "\u5730\u70b9\u5217": "Sydney"}
     ])
 
     def fake_llm_recovery(uploaded_file, run_dir, **kwargs):
@@ -687,7 +687,7 @@ def test_simplified_request_runs_llm_assistance_automatically(
         }]
         output = run_dir / "products.json"
         output.write_text(json.dumps(products, ensure_ascii=False), encoding="utf-8")
-        return output, {"llm_called": True, "field_mapping": {"material_no": "编号列"}}
+        return output, {"llm_called": True, "field_mapping": {"material_no": "\u7f16\u53f7\u5217"}}
 
     monkeypatch.setattr(
         "Agents.business_intake_service.save_uploaded_products", fake_llm_recovery
@@ -695,7 +695,7 @@ def test_simplified_request_runs_llm_assistance_automatically(
     with TestClient(backend_api.app) as client:
         response = client.post(
             "/v2/planning-requests",
-            files={"file": ("非标准字段.xlsx", _excel_bytes({"业务清单": unknown_columns}), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+            files={"file": ("\u975e\u6807\u51c6\u5b57\u6bb5.xlsx", _excel_bytes({"\u4e1a\u52a1\u6e05\u5355": unknown_columns}), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
         )
 
     assert response.status_code == 201
@@ -710,7 +710,7 @@ def test_simplified_request_blocks_without_repairable_core_data(
 ) -> None:
     _configure_isolated_api(tmp_path, monkeypatch)
     source = (
-        "材料号,厚度,宽度,外径,毛重,净重,到站\n"
+        "\u6750\u6599\u53f7,\u539a\u5ea6,\u5bbd\u5ea6,\u5916\u5f84,\u6bdb\u91cd,\u51c0\u91cd,\u5230\u7ad9\n"
         "P001,1.2,1000,1200,10.0,9.8,\n"
     ).encode("utf-8")
     with TestClient(backend_api.app) as client:
@@ -731,7 +731,7 @@ def test_simplified_request_blocks_kilogram_scale_weight_in_tonne_column(
 ) -> None:
     _configure_isolated_api(tmp_path, monkeypatch)
     source = (
-        "材料号,厚度,宽度,外径,毛重,净重,到站\n"
+        "\u6750\u6599\u53f7,\u539a\u5ea6,\u5bbd\u5ea6,\u5916\u5f84,\u6bdb\u91cd,\u51c0\u91cd,\u5230\u7ad9\n"
         "P001,1.2,1000,1200,12400,12000,Sydney\n"
     ).encode("utf-8")
 
@@ -746,7 +746,7 @@ def test_simplified_request_blocks_kilogram_scale_weight_in_tonne_column(
     assert payload["status"] == "BLOCKED"
     assert payload["next_action"] == "REPLACE_FILE"
     assert payload["planning_ready"] is False
-    assert "核对重量单位" in payload["message"]
+    assert "Check weight units" in payload["message"]
     assert payload["blocking_issues"] == [
         {
             "field": "gross_weight_tonne",

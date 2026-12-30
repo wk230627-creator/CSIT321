@@ -49,22 +49,22 @@ def infer_product_field_mapping(
         .to_dict(orient="records")
     )
     field_definitions = {
-        "material_no": "唯一材料号/钢卷编号/物料编号 (unique material or coil identifier)",
-        "thickness": "钢材厚度 (thickness)",
-        "width": "钢材宽度 (width)",
-        "outer_diameter": "钢卷外径/卷径 (outer coil diameter)",
-        "gross_weight_tonne": "毛重，单位吨 (gross weight in tonnes)",
-        "net_weight_tonne": "净重，单位吨 (net weight in tonnes)",
-        "destination": "到站/卸货城市/目的地 (delivery destination)",
+        "material_no": "\u552f\u4e00\u6750\u6599\u53f7/\u94a2\u5377\u7f16\u53f7/\u7269\u6599\u7f16\u53f7 (unique material or coil identifier)",
+        "thickness": "\u94a2\u6750\u539a\u5ea6 (thickness)",
+        "width": "\u94a2\u6750\u5bbd\u5ea6 (width)",
+        "outer_diameter": "\u94a2\u5377\u5916\u5f84/\u5377\u5f84 (outer coil diameter)",
+        "gross_weight_tonne": "\u6bdb\u91cd\uff0c\u5355\u4f4d\u5428 (gross weight in tonnes)",
+        "net_weight_tonne": "\u51c0\u91cd\uff0c\u5355\u4f4d\u5428 (net weight in tonnes)",
+        "destination": "\u5230\u7ad9/\u5378\u8d27\u57ce\u5e02/Destination (delivery destination)",
     }
     semantic_tokens = {
-        "material_no": ("材料", "物料", "钢卷", "编号", "material", "product", "coil", "id", "no"),
-        "thickness": ("厚", "thickness", "gauge"),
-        "width": ("宽", "width"),
-        "outer_diameter": ("外径", "卷径", "直径", "diameter", "outer"),
-        "gross_weight_tonne": ("毛重", "gross"),
-        "net_weight_tonne": ("净重", "net"),
-        "destination": ("到站", "目的", "卸货", "城市", "地点", "destination", "delivery", "city"),
+        "material_no": ("\u6750\u6599", "\u7269\u6599", "\u94a2\u5377", "\u7f16\u53f7", "material", "product", "coil", "id", "no"),
+        "thickness": ("\u539a", "thickness", "gauge"),
+        "width": ("\u5bbd", "width"),
+        "outer_diameter": ("\u5916\u5f84", "\u5377\u5f84", "\u76f4\u5f84", "diameter", "outer"),
+        "gross_weight_tonne": ("\u6bdb\u91cd", "gross"),
+        "net_weight_tonne": ("\u51c0\u91cd", "net"),
+        "destination": ("\u5230\u7ad9", "\u76ee\u7684", "\u5378\u8d27", "\u57ce\u5e02", "\u5730\u70b9", "destination", "delivery", "city"),
     }
     normalised_columns = {column: column.casefold().replace(" ", "") for column in columns}
     candidate_columns = {
@@ -79,22 +79,22 @@ def infer_product_field_mapping(
         for field, values in candidate_columns.items()
     }
     prompt = {
-        "task": "从真实输入列中选择每个钢材产品字段。Map every required field to one exact available column.",
+        "task": "Map each product field to a real input column.Map every required field to one exact available column.",
         "field_definitions": field_definitions,
         "available_columns": columns,
         "candidate_columns_from_business_terms": candidate_columns,
         "sample_rows": samples,
         "rules": [
-            "检查 proposed_mapping；正确则原样保留，错误则改为 available_columns 中的正确列名。",
-            "field_mapping 的每个值必须逐字复制 available_columns 中的一个真实列名。",
-            "每个 required field 都必须填写；不确定时填写 null，禁止编造列名。",
-            "候选列只是提示，必须结合字段含义和样例值判断。",
-            "不要转换数据，不要批准装载方案，只返回 JSON。",
+            "Check  proposed_mapping; keep correct entries or use  available_columns  column names.",
+            "field_mapping  values must exactly match  available_columns  column names.",
+            "Each  required field  is required. If unsure use  null. Never invent columns.",
+            "Use meaning and samples, not hints alone.",
+            "Do not transform data or approve plans. Return only  JSON.",
         ],
         "output_json_template": {
             "field_mapping": proposed_mapping,
             "confidence": "high",
-            "reason": "简短说明",
+            "reason": "Brief explanation",
         },
     }
     response = create_llm_provider(
@@ -107,8 +107,8 @@ def infer_product_field_mapping(
             {
                 "role": "system",
                 "content": (
-                    "你是钢材业务字段识别器。只从提供的 available_columns 中选择列名，"
-                    "填写 output_json_template 中的 null；禁止照抄说明文字，禁止编造业务事实。"
+                    "Identify steel fields using only supplied  available_columns  column names. "
+                    "Fill  output_json_template  in  null. Never copy instructions or invent business facts."
                     "Return one valid JSON object only."
                 ),
             },

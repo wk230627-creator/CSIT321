@@ -9,40 +9,40 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 PROVINCES: tuple[tuple[str, str, tuple[str, ...]], ...] = (
-    ("110000", "北京市", ("北京", "Beijing")),
-    ("120000", "天津市", ("天津", "Tianjin")),
-    ("130000", "河北省", ("河北", "石家庄", "唐山", "秦皇岛", "保定", "邯郸", "Hebei")),
-    ("140000", "山西省", ("山西", "太原", "大同", "长治", "临汾", "Shanxi")),
-    ("150000", "内蒙古自治区", ("内蒙古", "呼和浩特", "包头", "鄂尔多斯", "Inner Mongolia")),
-    ("210000", "辽宁省", ("辽宁", "沈阳", "大连", "鞍山", "营口", "Liaoning")),
-    ("220000", "吉林省", ("吉林", "长春", "四平", "Jilin")),
-    ("230000", "黑龙江省", ("黑龙江", "哈尔滨", "大庆", "齐齐哈尔", "Heilongjiang")),
-    ("310000", "上海市", ("上海", "Shanghai")),
-    ("320000", "江苏省", ("江苏", "南京", "苏州", "无锡", "常州", "徐州", "南通", "Jiangsu")),
-    ("330000", "浙江省", ("浙江", "杭州", "宁波", "温州", "嘉兴", "绍兴", "金华", "北仑", "Zhejiang")),
-    ("340000", "安徽省", ("安徽", "合肥", "芜湖", "马鞍山", "蚌埠", "Anhui")),
-    ("350000", "福建省", ("福建", "福州", "厦门", "泉州", "漳州", "Fujian")),
-    ("360000", "江西省", ("江西", "南昌", "九江", "赣州", "Jiangxi")),
-    ("370000", "山东省", ("山东", "济南", "青岛", "烟台", "潍坊", "临沂", "日照", "Shandong")),
-    ("410000", "河南省", ("河南", "郑州", "洛阳", "安阳", "新乡", "Henan")),
-    ("420000", "湖北省", ("湖北", "武汉", "黄石", "宜昌", "襄阳", "荆州", "Hubei")),
-    ("430000", "湖南省", ("湖南", "长沙", "株洲", "湘潭", "衡阳", "Hunan")),
-    ("440000", "广东省", ("广东", "广州", "深圳", "东莞", "常平", "佛山", "惠州", "珠海", "Guangdong")),
-    ("450000", "广西壮族自治区", ("广西", "南宁", "柳州", "桂林", "防城港", "Guangxi")),
-    ("460000", "海南省", ("海南", "海口", "三亚", "Hainan")),
-    ("500000", "重庆市", ("重庆", "唐家沱", "Chongqing")),
-    ("510000", "四川省", ("四川", "成都", "绵阳", "攀枝花", "宜宾", "Sichuan")),
-    ("520000", "贵州省", ("贵州", "贵阳", "遵义", "六盘水", "Guizhou")),
-    ("530000", "云南省", ("云南", "昆明", "王家营", "曲靖", "玉溪", "Yunnan")),
-    ("540000", "西藏自治区", ("西藏", "拉萨", "Tibet", "Xizang")),
-    ("610000", "陕西省", ("陕西", "西安", "宝鸡", "榆林", "Shaanxi")),
-    ("620000", "甘肃省", ("甘肃", "兰州", "嘉峪关", "Gansu")),
-    ("630000", "青海省", ("青海", "西宁", "Qinghai")),
-    ("640000", "宁夏回族自治区", ("宁夏", "银川", "Ningxia")),
-    ("650000", "新疆维吾尔自治区", ("新疆", "乌鲁木齐", "库尔勒", "Xinjiang")),
-    ("710000", "台湾省", ("台湾", "台北", "高雄", "Taiwan")),
-    ("810000", "香港特别行政区", ("香港", "Hong Kong")),
-    ("820000", "澳门特别行政区", ("澳门", "Macao", "Macau")),
+    ("110000", "\u5317\u4eac\u5e02", ("\u5317\u4eac", "Beijing")),
+    ("120000", "\u5929\u6d25\u5e02", ("\u5929\u6d25", "Tianjin")),
+    ("130000", "\u6cb3\u5317\u7701", ("\u6cb3\u5317", "\u77f3\u5bb6\u5e84", "\u5510\u5c71", "\u79e6\u7687\u5c9b", "\u4fdd\u5b9a", "\u90af\u90f8", "Hebei")),
+    ("140000", "\u5c71\u897f\u7701", ("\u5c71\u897f", "\u592a\u539f", "\u5927\u540c", "\u957f\u6cbb", "\u4e34\u6c7e", "Shanxi")),
+    ("150000", "\u5185\u8499\u53e4\u81ea\u6cbb\u533a", ("\u5185\u8499\u53e4", "\u547c\u548c\u6d69\u7279", "\u5305\u5934", "\u9102\u5c14\u591a\u65af", "Inner Mongolia")),
+    ("210000", "\u8fbd\u5b81\u7701", ("\u8fbd\u5b81", "\u6c88\u9633", "\u5927\u8fde", "\u978d\u5c71", "\u8425\u53e3", "Liaoning")),
+    ("220000", "\u5409\u6797\u7701", ("\u5409\u6797", "\u957f\u6625", "\u56db\u5e73", "Jilin")),
+    ("230000", "\u9ed1\u9f99\u6c5f\u7701", ("\u9ed1\u9f99\u6c5f", "\u54c8\u5c14\u6ee8", "\u5927\u5e86", "\u9f50\u9f50\u54c8\u5c14", "Heilongjiang")),
+    ("310000", "\u4e0a\u6d77\u5e02", ("\u4e0a\u6d77", "Shanghai")),
+    ("320000", "\u6c5f\u82cf\u7701", ("\u6c5f\u82cf", "\u5357\u4eac", "\u82cf\u5dde", "\u65e0\u9521", "\u5e38\u5dde", "\u5f90\u5dde", "\u5357\u901a", "Jiangsu")),
+    ("330000", "\u6d59\u6c5f\u7701", ("\u6d59\u6c5f", "\u676d\u5dde", "\u5b81\u6ce2", "\u6e29\u5dde", "\u5609\u5174", "\u7ecd\u5174", "\u91d1\u534e", "\u5317\u4ed1", "Zhejiang")),
+    ("340000", "\u5b89\u5fbd\u7701", ("\u5b89\u5fbd", "\u5408\u80a5", "\u829c\u6e56", "\u9a6c\u978d\u5c71", "\u868c\u57e0", "Anhui")),
+    ("350000", "\u798f\u5efa\u7701", ("\u798f\u5efa", "\u798f\u5dde", "\u53a6\u95e8", "\u6cc9\u5dde", "\u6f33\u5dde", "Fujian")),
+    ("360000", "\u6c5f\u897f\u7701", ("\u6c5f\u897f", "\u5357\u660c", "\u4e5d\u6c5f", "\u8d63\u5dde", "Jiangxi")),
+    ("370000", "\u5c71\u4e1c\u7701", ("\u5c71\u4e1c", "\u6d4e\u5357", "\u9752\u5c9b", "\u70df\u53f0", "\u6f4d\u574a", "\u4e34\u6c82", "\u65e5\u7167", "Shandong")),
+    ("410000", "\u6cb3\u5357\u7701", ("\u6cb3\u5357", "\u90d1\u5dde", "\u6d1b\u9633", "\u5b89\u9633", "\u65b0\u4e61", "Henan")),
+    ("420000", "\u6e56\u5317\u7701", ("\u6e56\u5317", "\u6b66\u6c49", "\u9ec4\u77f3", "\u5b9c\u660c", "\u8944\u9633", "\u8346\u5dde", "Hubei")),
+    ("430000", "\u6e56\u5357\u7701", ("\u6e56\u5357", "\u957f\u6c99", "\u682a\u6d32", "\u6e58\u6f6d", "\u8861\u9633", "Hunan")),
+    ("440000", "\u5e7f\u4e1c\u7701", ("\u5e7f\u4e1c", "\u5e7f\u5dde", "\u6df1\u5733", "\u4e1c\u839e", "\u5e38\u5e73", "\u4f5b\u5c71", "\u60e0\u5dde", "\u73e0\u6d77", "Guangdong")),
+    ("450000", "\u5e7f\u897f\u58ee\u65cf\u81ea\u6cbb\u533a", ("\u5e7f\u897f", "\u5357\u5b81", "\u67f3\u5dde", "\u6842\u6797", "\u9632\u57ce\u6e2f", "Guangxi")),
+    ("460000", "\u6d77\u5357\u7701", ("\u6d77\u5357", "\u6d77\u53e3", "\u4e09\u4e9a", "Hainan")),
+    ("500000", "\u91cd\u5e86\u5e02", ("\u91cd\u5e86", "\u5510\u5bb6\u6cb1", "Chongqing")),
+    ("510000", "\u56db\u5ddd\u7701", ("\u56db\u5ddd", "\u6210\u90fd", "\u7ef5\u9633", "\u6500\u679d\u82b1", "\u5b9c\u5bbe", "Sichuan")),
+    ("520000", "\u8d35\u5dde\u7701", ("\u8d35\u5dde", "\u8d35\u9633", "\u9075\u4e49", "\u516d\u76d8\u6c34", "Guizhou")),
+    ("530000", "\u4e91\u5357\u7701", ("\u4e91\u5357", "\u6606\u660e", "\u738b\u5bb6\u8425", "\u66f2\u9756", "\u7389\u6eaa", "Yunnan")),
+    ("540000", "\u897f\u85cf\u81ea\u6cbb\u533a", ("\u897f\u85cf", "\u62c9\u8428", "Tibet", "Xizang")),
+    ("610000", "\u9655\u897f\u7701", ("\u9655\u897f", "\u897f\u5b89", "\u5b9d\u9e21", "\u6986\u6797", "Shaanxi")),
+    ("620000", "\u7518\u8083\u7701", ("\u7518\u8083", "\u5170\u5dde", "\u5609\u5cea\u5173", "Gansu")),
+    ("630000", "\u9752\u6d77\u7701", ("\u9752\u6d77", "\u897f\u5b81", "Qinghai")),
+    ("640000", "\u5b81\u590f\u56de\u65cf\u81ea\u6cbb\u533a", ("\u5b81\u590f", "\u94f6\u5ddd", "Ningxia")),
+    ("650000", "\u65b0\u7586\u7ef4\u543e\u5c14\u81ea\u6cbb\u533a", ("\u65b0\u7586", "\u4e4c\u9c81\u6728\u9f50", "\u5e93\u5c14\u52d2", "Xinjiang")),
+    ("710000", "\u53f0\u6e7e\u7701", ("\u53f0\u6e7e", "\u53f0\u5317", "\u9ad8\u96c4", "Taiwan")),
+    ("810000", "\u9999\u6e2f\u7279\u522b\u884c\u653f\u533a", ("\u9999\u6e2f", "Hong Kong")),
+    ("820000", "\u6fb3\u95e8\u7279\u522b\u884c\u653f\u533a", ("\u6fb3\u95e8", "Macao", "Macau")),
 )
 
 
@@ -145,7 +145,7 @@ def build_dispatch_dashboard(plans: Iterable[Mapping[str, Any]]) -> dict[str, An
             destination = str(wagon.get("destination") or "").strip()
             if not destination:
                 destinations = {str(item.get("destination") or "").strip() for item in products}
-                destination = next(iter(destinations)) if len(destinations) == 1 else "未指定"
+                destination = next(iter(destinations)) if len(destinations) == 1 else "\u672a\u6307\u5b9a"
             weight = _number(wagon.get("current_weight_tonne"))
             if not weight and wagon.get("current_weight") is not None:
                 weight = _number(wagon.get("current_weight")) / 1000.0
@@ -160,10 +160,10 @@ def build_dispatch_dashboard(plans: Iterable[Mapping[str, Any]]) -> dict[str, An
                 bucket = province_buckets[code]
             else:
                 bucket = unmapped.setdefault(
-                    destination or "未指定",
+                    destination or "\u672a\u6307\u5b9a",
                     {
                         **_empty_bucket("", ""),
-                        "destination": destination or "未指定",
+                        "destination": destination or "\u672a\u6307\u5b9a",
                     },
                 )
                 code, name = "", ""
@@ -174,7 +174,7 @@ def build_dispatch_dashboard(plans: Iterable[Mapping[str, Any]]) -> dict[str, An
             bucket["weight_utilisation_sum"] += weight_utilisation
             bucket["area_utilisation_sum"] += area_utilisation
             bucket["plan_ids"].add(plan_id)
-            bucket["destinations"].add(destination or "未指定")
+            bucket["destinations"].add(destination or "\u672a\u6307\u5b9a")
 
             trend[day]["dispatch_count"] += 1
             trend[day]["product_count"] += len(products)
@@ -187,7 +187,7 @@ def build_dispatch_dashboard(plans: Iterable[Mapping[str, Any]]) -> dict[str, An
                     "updated_at": timestamp,
                     "date": day,
                     "wagon_id": str(wagon.get("wagon_id") or ""),
-                    "destination": destination or "未指定",
+                    "destination": destination or "\u672a\u6307\u5b9a",
                     "province_adcode": code or None,
                     "province": name or None,
                     "product_count": len(products),

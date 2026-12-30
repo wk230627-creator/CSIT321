@@ -12,63 +12,63 @@ from typing import Any, Mapping
 CATALOG_VERSION = "china-operational-geography-v1"
 
 REGION_LABELS = {
-    "north_of_yangtze": "长江以北",
-    "south_of_yangtze": "长江以南",
-    "yangtze_boundary": "长江沿线或跨江城市",
-    "north_china": "华北",
-    "northeast": "东北",
-    "east_china": "华东",
-    "central_china": "华中",
-    "south_china": "华南",
-    "southwest": "西南",
-    "northwest": "西北",
-    "coastal": "沿海地区",
+    "north_of_yangtze": "\u957f\u6c5f\u4ee5\u5317",
+    "south_of_yangtze": "\u957f\u6c5f\u4ee5\u5357",
+    "yangtze_boundary": "\u957f\u6c5f\u6cbf\u7ebf\u6216\u8de8\u6c5f\u57ce\u5e02",
+    "north_china": "\u534e\u5317",
+    "northeast": "\u4e1c\u5317",
+    "east_china": "\u534e\u4e1c",
+    "central_china": "\u534e\u4e2d",
+    "south_china": "\u534e\u5357",
+    "southwest": "\u897f\u5357",
+    "northwest": "\u897f\u5317",
+    "coastal": "\u6cbf\u6d77\u5730\u533a",
 }
 
 REGION_PROVINCES = {
-    "north_china": {"北京市", "天津市", "河北省", "山西省", "内蒙古自治区"},
-    "northeast": {"辽宁省", "吉林省", "黑龙江省"},
-    "east_china": {"上海市", "江苏省", "浙江省", "安徽省", "福建省", "江西省", "山东省"},
-    "central_china": {"河南省", "湖北省", "湖南省"},
-    "south_china": {"广东省", "广西壮族自治区", "海南省", "香港特别行政区", "澳门特别行政区"},
-    "southwest": {"重庆市", "四川省", "贵州省", "云南省", "西藏自治区"},
-    "northwest": {"陕西省", "甘肃省", "青海省", "宁夏回族自治区", "新疆维吾尔自治区"},
-    "coastal": {"辽宁省", "天津市", "河北省", "山东省", "江苏省", "上海市", "浙江省", "福建省", "广东省", "广西壮族自治区", "海南省", "香港特别行政区", "澳门特别行政区", "台湾省"},
+    "north_china": {"\u5317\u4eac\u5e02", "\u5929\u6d25\u5e02", "\u6cb3\u5317\u7701", "\u5c71\u897f\u7701", "\u5185\u8499\u53e4\u81ea\u6cbb\u533a"},
+    "northeast": {"\u8fbd\u5b81\u7701", "\u5409\u6797\u7701", "\u9ed1\u9f99\u6c5f\u7701"},
+    "east_china": {"\u4e0a\u6d77\u5e02", "\u6c5f\u82cf\u7701", "\u6d59\u6c5f\u7701", "\u5b89\u5fbd\u7701", "\u798f\u5efa\u7701", "\u6c5f\u897f\u7701", "\u5c71\u4e1c\u7701"},
+    "central_china": {"\u6cb3\u5357\u7701", "\u6e56\u5317\u7701", "\u6e56\u5357\u7701"},
+    "south_china": {"\u5e7f\u4e1c\u7701", "\u5e7f\u897f\u58ee\u65cf\u81ea\u6cbb\u533a", "\u6d77\u5357\u7701", "\u9999\u6e2f\u7279\u522b\u884c\u653f\u533a", "\u6fb3\u95e8\u7279\u522b\u884c\u653f\u533a"},
+    "southwest": {"\u91cd\u5e86\u5e02", "\u56db\u5ddd\u7701", "\u8d35\u5dde\u7701", "\u4e91\u5357\u7701", "\u897f\u85cf\u81ea\u6cbb\u533a"},
+    "northwest": {"\u9655\u897f\u7701", "\u7518\u8083\u7701", "\u9752\u6d77\u7701", "\u5b81\u590f\u56de\u65cf\u81ea\u6cbb\u533a", "\u65b0\u7586\u7ef4\u543e\u5c14\u81ea\u6cbb\u533a"},
+    "coastal": {"\u8fbd\u5b81\u7701", "\u5929\u6d25\u5e02", "\u6cb3\u5317\u7701", "\u5c71\u4e1c\u7701", "\u6c5f\u82cf\u7701", "\u4e0a\u6d77\u5e02", "\u6d59\u6c5f\u7701", "\u798f\u5efa\u7701", "\u5e7f\u4e1c\u7701", "\u5e7f\u897f\u58ee\u65cf\u81ea\u6cbb\u533a", "\u6d77\u5357\u7701", "\u9999\u6e2f\u7279\u522b\u884c\u653f\u533a", "\u6fb3\u95e8\u7279\u522b\u884c\u653f\u533a", "\u53f0\u6e7e\u7701"},
 }
 
 NORTH_PROVINCES = {
-    "北京市", "天津市", "河北省", "山西省", "内蒙古自治区", "辽宁省", "吉林省",
-    "黑龙江省", "山东省", "河南省", "陕西省", "甘肃省", "宁夏回族自治区", "新疆维吾尔自治区",
+    "\u5317\u4eac\u5e02", "\u5929\u6d25\u5e02", "\u6cb3\u5317\u7701", "\u5c71\u897f\u7701", "\u5185\u8499\u53e4\u81ea\u6cbb\u533a", "\u8fbd\u5b81\u7701", "\u5409\u6797\u7701",
+    "\u9ed1\u9f99\u6c5f\u7701", "\u5c71\u4e1c\u7701", "\u6cb3\u5357\u7701", "\u9655\u897f\u7701", "\u7518\u8083\u7701", "\u5b81\u590f\u56de\u65cf\u81ea\u6cbb\u533a", "\u65b0\u7586\u7ef4\u543e\u5c14\u81ea\u6cbb\u533a",
 }
 SOUTH_PROVINCES = {
-    "浙江省", "福建省", "江西省", "湖南省", "广东省", "广西壮族自治区", "海南省",
-    "贵州省", "云南省", "香港特别行政区", "澳门特别行政区", "台湾省",
+    "\u6d59\u6c5f\u7701", "\u798f\u5efa\u7701", "\u6c5f\u897f\u7701", "\u6e56\u5357\u7701", "\u5e7f\u4e1c\u7701", "\u5e7f\u897f\u58ee\u65cf\u81ea\u6cbb\u533a", "\u6d77\u5357\u7701",
+    "\u8d35\u5dde\u7701", "\u4e91\u5357\u7701", "\u9999\u6e2f\u7279\u522b\u884c\u653f\u533a", "\u6fb3\u95e8\u7279\u522b\u884c\u653f\u533a", "\u53f0\u6e7e\u7701",
 }
 
 # City-level entries resolve destinations in provinces crossed by, bordering,
 # or sourced by the Yangtze.  Values describe the city centre / named station,
 # not every administrative-area point.
 YANGTZE_CITY_SIDE = {
-    "南京": "south_of_yangtze", "苏州": "south_of_yangtze", "无锡": "south_of_yangtze",
-    "常州": "south_of_yangtze", "南通": "north_of_yangtze", "徐州": "north_of_yangtze",
-    "合肥": "north_of_yangtze", "蚌埠": "north_of_yangtze", "芜湖": "south_of_yangtze",
-    "马鞍山": "south_of_yangtze", "成都": "north_of_yangtze", "绵阳": "north_of_yangtze",
-    "攀枝花": "south_of_yangtze", "宜宾": "yangtze_boundary", "武汉": "yangtze_boundary",
-    "重庆": "yangtze_boundary", "唐家沱": "yangtze_boundary", "上海": "yangtze_boundary",
-    "西宁": "north_of_yangtze", "拉萨": "south_of_yangtze",
+    "\u5357\u4eac": "south_of_yangtze", "\u82cf\u5dde": "south_of_yangtze", "\u65e0\u9521": "south_of_yangtze",
+    "\u5e38\u5dde": "south_of_yangtze", "\u5357\u901a": "north_of_yangtze", "\u5f90\u5dde": "north_of_yangtze",
+    "\u5408\u80a5": "north_of_yangtze", "\u868c\u57e0": "north_of_yangtze", "\u829c\u6e56": "south_of_yangtze",
+    "\u9a6c\u978d\u5c71": "south_of_yangtze", "\u6210\u90fd": "north_of_yangtze", "\u7ef5\u9633": "north_of_yangtze",
+    "\u6500\u679d\u82b1": "south_of_yangtze", "\u5b9c\u5bbe": "yangtze_boundary", "\u6b66\u6c49": "yangtze_boundary",
+    "\u91cd\u5e86": "yangtze_boundary", "\u5510\u5bb6\u6cb1": "yangtze_boundary", "\u4e0a\u6d77": "yangtze_boundary",
+    "\u897f\u5b81": "north_of_yangtze", "\u62c9\u8428": "south_of_yangtze",
 }
 
 
 def geography_region_from_text(text: str) -> str | None:
     compact = "".join(str(text or "").split()).casefold()
     aliases = (
-        ("north_of_yangtze", ("长江以北", "长江北部", "江北城市", "江北地区")),
-        ("south_of_yangtze", ("长江以南", "长江南部", "江南城市", "江南地区")),
-        ("yangtze_boundary", ("长江沿线", "跨江城市", "长江两岸")),
-        ("north_china", ("华北",)), ("northeast", ("东北",)),
-        ("east_china", ("华东",)), ("central_china", ("华中",)),
-        ("south_china", ("华南",)), ("southwest", ("西南",)),
-        ("northwest", ("西北",)), ("coastal", ("沿海", "海岸省份")),
+        ("north_of_yangtze", ("\u957f\u6c5f\u4ee5\u5317", "\u957f\u6c5f\u5317\u90e8", "\u6c5f\u5317\u57ce\u5e02", "\u6c5f\u5317\u5730\u533a")),
+        ("south_of_yangtze", ("\u957f\u6c5f\u4ee5\u5357", "\u957f\u6c5f\u5357\u90e8", "\u6c5f\u5357\u57ce\u5e02", "\u6c5f\u5357\u5730\u533a")),
+        ("yangtze_boundary", ("\u957f\u6c5f\u6cbf\u7ebf", "\u8de8\u6c5f\u57ce\u5e02", "\u957f\u6c5f\u4e24\u5cb8")),
+        ("north_china", ("\u534e\u5317",)), ("northeast", ("\u4e1c\u5317",)),
+        ("east_china", ("\u534e\u4e1c",)), ("central_china", ("\u534e\u4e2d",)),
+        ("south_china", ("\u534e\u5357",)), ("southwest", ("\u897f\u5357",)),
+        ("northwest", ("\u897f\u5317",)), ("coastal", ("\u6cbf\u6d77", "\u6d77\u5cb8\u7701\u4efd")),
     )
     return next((key for key, values in aliases if any(value in compact for value in values)), None)
 
